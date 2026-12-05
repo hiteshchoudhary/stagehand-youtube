@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Haulwise Vendor Portal</title>
+<script>if (document.cookie.split("; ").indexOf("haulwise_session=1") === -1) location.replace("index.html");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main id="content" class="content">
+  <div class="page-head"><div><h1>Support</h1><p>Raise a ticket with Haulwise vendor operations. Typical first response: 4 business hours.</p></div></div>
+  <div class="two">
+    <section class="panel" aria-labelledby="th">
+      <div class="panel-head"><h2 id="th">New ticket</h2></div>
+      <form class="form-grid" onsubmit="event.preventDefault();document.getElementById('sent').hidden=false;this.reset();">
+        <div class="field"><label for="cat">Category</label><select id="cat"><option>Invoice / payment</option><option>Shipment data</option><option>Portal access</option><option>Other</option></select></div>
+        <div class="field"><label for="ref">Reference (optional)</label><input id="ref" class="mono" type="text" placeholder="HW/VEN/0000"></div>
+        <div class="field full"><label for="msg">Message</label><textarea id="msg" required></textarea></div>
+        <div class="full"><button type="submit" class="btn">Submit ticket</button> <span id="sent" hidden style="margin-left:10px;color:var(--green);font-weight:600">Ticket logged. We will reply by email.</span></div>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="ch">
+      <div class="panel-head"><h2 id="ch">Contacts</h2></div>
+      <ul class="list">
+        <li><span>Vendor operations<br><span class="t">ops-vendors@haulwise.example</span></span><span class="mono">Mon&ndash;Sat</span></li>
+        <li><span>Accounts payable<br><span class="t">ap@haulwise.example</span></span><span class="mono">Mon&ndash;Fri</span></li>
+        <li><span>24&times;7 dispatch desk<br><span class="t">+91 20 6700 4410</span></span><span class="mono">24&times;7</span></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>HW.mountShell("support", "Support");</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor invoices · Haulwise Vendor Portal</title>
+<script>if (document.cookie.split("; ").indexOf("haulwise_session=1") === -1) location.replace("index.html");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main id="content" class="content">
+  <div class="page-head">
+    <div>
+      <h1>Vendor invoices</h1>
+      <p>All invoices submitted against your vendor account, oldest first. Payment terms: Net 15 from submission.</p>
+    </div>
+    <button type="button" class="btn ghost sm" disabled title="Submission window opens on the 25th">Submit invoice</button>
+  </div>
+
+  <section class="panel" aria-labelledby="inv-title">
+    <h2 id="inv-title" class="sr-only" style="position:absolute;left:-9999px">Invoice list</h2>
+    <form class="filters" id="filters" role="search" aria-label="Filter invoices" onsubmit="return false">
+      <div class="field">
+        <label for="f-status">Status</label>
+        <select id="f-status">
+          <option value="all">All statuses</option>
+          <option value="Paid">Paid</option>
+          <option value="Unpaid">Unpaid</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-from">Submitted from</label>
+        <input type="date" id="f-from" value="2026-01-01">
+      </div>
+      <div class="field">
+        <label for="f-to">Submitted to</label>
+        <input type="date" id="f-to" value="2026-12-31">
+      </div>
+      <div class="spacer"></div>
+      <div class="summary" id="summary"></div>
+    </form>
+
+    <div class="table-scroll">
+      <table class="grid" id="inv-table">
+        <colgroup><col style="width:14%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Invoice #</th>
+            <th scope="col">Period</th>
+            <th scope="col">Submitted</th>
+            <th scope="col">Due</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span style="position:absolute;left:-9999px">Download</span>PDF</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <div class="showing" id="showing" aria-live="polite"></div>
+      <nav aria-label="Invoice pages" id="pager"></nav>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  if (!HW.mountShell("invoices", "Vendor invoices")) return;
+  var PER = 5;
+  var all = PORTAL.invoices.slice().sort(function (a, b) { return a.issueDate < b.issueDate ? -1 : a.issueDate > b.issueDate ? 1 : 0; });
+  var statusSel = document.getElementById("f-status");
+  var fromEl = document.getElementById("f-from");
+  var toEl = document.getElementById("f-to");
+  var params = new URLSearchParams(location.search);
+  var page = parseInt(params.get("page"), 10) || 1;
+  if (params.get("status")) statusSel.value = params.get("status");
+
+  var outstanding = all.filter(function (i) { return i.status !== "Paid"; }).reduce(function (s, i) { return s + i.total; }, 0);
+  document.getElementById("summary").innerHTML = "Outstanding: <b>" + HW.inr(outstanding) + "</b>";
+
+  function filtered() {
+    var st = statusSel.value, f = fromEl.value, t = toEl.value;
+    return all.filter(function (i) {
+      return (st === "all" || i.status === st) && (!f || i.issueDate >= f) && (!t || i.issueDate <= t);
+    });
+  }
+
+  function syncUrl() {
+    var q = new URLSearchParams();
+    if (page > 1) q.set("page", page);
+    if (statusSel.value !== "all") q.set("status", statusSel.value);
+    var s = q.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+  }
+
+  function render() {
+    var list = filtered();
+    var pages = Math.max(1, Math.ceil(list.length / PER));
+    if (page > pages) page = pages;
+    if (page < 1) page = 1;
+    var start = (page - 1) * PER;
+    var slice = list.slice(start, start + PER);
+    var tbody = document.getElementById("rows");
+    if (!slice.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No invoices match these filters.</td></tr>';
+    } else {
+      tbody.innerHTML = slice.map(function (i) {
+        var cls = i.status === "Paid" ? "paid" : "unpaid";
+        return "<tr>" +
+          '<td class="mono">' + HW.esc(i.number) + "</td>" +
+          "<td>" + HW.esc(i.period) + '<div class="muted" style="font-size:12px">' + HW.esc(i.lineItems[0].description) + "</div></td>" +
+          '<td class="mono">' + HW.date(i.issueDate) + "</td>" +
+          '<td class="mono">' + HW.date(i.dueDate) + "</td>" +
+          '<td class="num">' + HW.inr(i.total) + "</td>" +
+          '<td><span class="pill ' + cls + '">' + HW.esc(i.status) + "</span></td>" +
+          '<td><a class="dl" href="' + HW.esc(i.file) + '" download aria-label="Download invoice ' + HW.esc(i.number) + " (" + HW.esc(i.period) + ')">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download</a></td>' +
+          "</tr>";
+      }).join("");
+    }
+    var end = start + slice.length;
+    document.getElementById("showing").innerHTML = list.length
+      ? "Showing <b>" + (start + 1) + "–" + end + "</b> of <b>" + list.length + "</b>"
+      : "Showing <b>0</b> of <b>0</b>";
+
+    var html = '<button type="button" data-go="prev"' + (page <= 1 ? " disabled" : "") + ' aria-label="Previous page">Prev</button>';
+    for (var p = 1; p <= pages; p++) {
+      html += '<button type="button" class="pg" data-go="' + p + '"' + (p === page ? ' aria-current="page"' : "") + ' aria-label="Page ' + p + '">' + p + "</button>";
+    }
+    html += '<button type="button" data-go="next"' + (page >= pages ? " disabled" : "") + ' aria-label="Next page">Next</button>';
+    document.getElementById("pager").innerHTML = html;
+    syncUrl();
+  }
+
+  document.getElementById("pager").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    var g = b.getAttribute("data-go");
+    page = g === "prev" ? page - 1 : g === "next" ? page + 1 : parseInt(g, 10);
+    render();
+  });
+  [statusSel, fromEl, toEl].forEach(function (el) {
+    el.addEventListener("change", function () { page = 1; render(); });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

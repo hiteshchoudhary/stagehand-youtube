@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerts · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js?v=4"></script>
+</head>
+<body data-nav="alerts">
+  <div id="shell-top"></div>
+  <main class="page">
+    <div class="page-head">
+      <div><h1>Alerts</h1><p class="sub">3 open · 17 resolved in the last 24 hours</p></div>
+      <button type="button" class="btn">Alert rules</button>
+    </div>
+    <section class="panel" aria-label="Alert log">
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Severity</th><th>Alert ID</th><th>Description</th><th>Asset</th><th>Raised</th><th>Status</th></tr></thead>
+        <tbody>
+<tr><td><span class="badge crit">Critical</span></td><td class="mono">ALR-88214</td><td>Feeder F-118 tripped on overcurrent</td><td class="mono">FD-CG-0118</td><td class="mono">04 Dec 2026, 21:42</td><td>Open</td></tr>
+<tr><td><span class="badge warn">Warning</span></td><td class="mono">ALR-88207</td><td>Transformer T-3 oil temperature above 85 °C</td><td class="mono">TX-MH-4120</td><td class="mono">04 Dec 2026, 18:10</td><td>Acknowledged</td></tr>
+<tr><td><span class="badge warn">Warning</span></td><td class="mono">ALR-88199</td><td>Talegaon 400 kV utilisation above 92%</td><td class="mono">SS-MH-0412</td><td class="mono">04 Dec 2026, 14:55</td><td>Open</td></tr>
+<tr><td><span class="badge neutral">Info</span></td><td class="mono">ALR-88186</td><td>Wind cluster Satara curtailed by SLDC instruction</td><td class="mono">GN-MH-1207</td><td class="mono">04 Dec 2026, 11:03</td><td>Resolved</td></tr>
+<tr><td><span class="badge ok">Resolved</span></td><td class="mono">ALR-88171</td><td>PMU packet loss on line LN-WR-0091</td><td class="mono">LN-WR-0091</td><td class="mono">03 Dec 2026, 23:37</td><td>Resolved</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+  <div id="shell-foot"></div>
+</body>
+</html>

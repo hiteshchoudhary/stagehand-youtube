@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-page="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Vendor account · <span id="vendor-name"></span></p>
+      <h1 class="page-title">Payments</h1>
+      <p class="page-sub">Payouts to your bank account and the invoices they settle. Kitebird pays on net-14 terms by NEFT.</p>
+    </div>
+  </div>
+
+  <dl class="summary" id="summary"></dl>
+
+  <div class="tabs" role="tablist" aria-label="Payments sections">
+    <button class="tab" role="tab" id="tab-payouts" aria-controls="panel-payouts" aria-selected="true">Payouts <span class="count" id="count-payouts"></span></button>
+    <button class="tab" role="tab" id="tab-invoices" aria-controls="panel-invoices" aria-selected="false" tabindex="-1">Invoices <span class="count" id="count-invoices"></span></button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="panel-payouts" aria-labelledby="tab-payouts">
+    <div class="panel-head"><h2>Payouts</h2><p>To HDFC Bank ••7712 · NEFT</p></div>
+    <table class="data">
+      <thead>
+        <tr><th scope="col">Payout</th><th scope="col">Settled on</th><th scope="col">For invoice</th><th scope="col">Method</th><th scope="col" class="r">Amount</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody id="payouts-body"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-invoices" aria-labelledby="tab-invoices" hidden>
+    <div class="panel-head"><h2>Invoices</h2><p>Newest first · PDF</p></div>
+    <table class="data">
+      <thead>
+        <tr><th scope="col">Invoice</th><th scope="col">Period</th><th scope="col">Issued</th><th scope="col">Due</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr>
+      </thead>
+      <tbody id="invoices-body"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+(function () {
+  KB.shell("payments");
+  var P = window.PORTAL;
+  document.getElementById("vendor-name").textContent = P.freelancer.name;
+
+  var invoices = P.invoices.slice().sort(function (a, b) { return b.issueDate.localeCompare(a.issueDate); });
+  var paid = invoices.filter(function (i) { return i.status === "Paid"; });
+  var open = invoices.filter(function (i) { return i.status !== "Paid"; });
+  var sum = function (arr) { return arr.reduce(function (s, i) { return s + i.total; }, 0); };
+
+  // Summary
+  var lastPaid = paid[0];
+  document.getElementById("summary").innerHTML =
+    '<div class="summary-card hl"><dt>Outstanding</dt><dd>' + KB.money(sum(open)) +
+      '<span class="note">' + open.length + " invoice" + (open.length === 1 ? "" : "s") + " awaiting payment</span></dd></div>" +
+    '<div class="summary-card"><dt>Paid out in 2026</dt><dd>' + KB.money(sum(paid)) +
+      '<span class="note">' + paid.length + " payouts</span></dd></div>" +
+    '<div class="summary-card"><dt>Last payout</dt><dd>' + (lastPaid ? KB.money(lastPaid.total) : "—") +
+      '<span class="note">' + (lastPaid ? "Settled " + KB.date(lastPaid.dueDate) : "No payouts yet") + "</span></dd></div>";
+
+  // Payouts
+  document.getElementById("count-payouts").textContent = paid.length;
+  document.getElementById("payouts-body").innerHTML = paid.length ? paid.map(function (i) {
+    return "<tr>" +
+      '<td class="mono">PO-' + KB.esc(i.number.replace(/\D/g, "")) + "</td>" +
+      '<td class="mono">' + KB.date(i.dueDate) + "</td>" +
+      "<td>" + KB.esc(i.number) + '<span class="cell-sub">' + KB.esc(i.period) + "</span></td>" +
+      "<td>NEFT · HDFC ••7712</td>" +
+      '<td class="r mono">' + KB.money(i.total) + "</td>" +
+      '<td><span class="badge paid">Settled</span></td>' +
+      "</tr>";
+  }).join("") : '<tr><td colspan="6">No payouts yet.</td></tr>';
+
+  // Invoices
+  document.getElementById("count-invoices").textContent = invoices.length;
+  document.getElementById("invoices-body").innerHTML = invoices.length ? invoices.map(function (i) {
+    var cls = i.status === "Paid" ? "paid" : "unpaid";
+    var desc = i.lineItems.map(function (l) { return l.description; }).join(", ");
+    return "<tr>" +
+      '<td><span class="inv-no">' + KB.esc(i.number) + '</span><span class="cell-sub">' + KB.esc(desc) + "</span></td>" +
+      '<td class="nw">' + KB.esc(i.period) + "</td>" +
+      '<td class="mono">' + KB.date(i.issueDate) + "</td>" +
+      '<td class="mono">' + KB.date(i.dueDate) + "</td>" +
+      '<td class="r mono">' + KB.money(i.total) + "</td>" +
+      '<td><span class="badge ' + cls + '">' + KB.esc(i.status) + "</span></td>" +
+      '<td class="r"><a class="dl" href="' + KB.esc(i.file) + '" download aria-label="Download invoice ' +
+        KB.esc(i.number) + " (" + KB.esc(i.period) + ')">' +
+        '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        "Download</a></td>" +
+      "</tr>";
+  }).join("") : '<tr><td colspan="7">No invoices yet.</td></tr>';
+
+  // Tabs
+  var tabs = [document.getElementById("tab-payouts"), document.getElementById("tab-invoices")];
+  function select(which, focus) {
+    tabs.forEach(function (t) {
+      var on = t.id === "tab-" + which;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      if (on && focus) t.focus();
+    });
+    if (history.replaceState) history.replaceState(null, "", "#" + which);
+  }
+  tabs.forEach(function (t, idx) {
+    t.addEventListener("click", function () { select(t.id.replace("tab-", "")); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        var next = tabs[(idx + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        select(next.id.replace("tab-", ""), true);
+      }
+    });
+  });
+  if (location.hash === "#invoices") select("invoices");
+})();
+</script>
+</body>
+</html>

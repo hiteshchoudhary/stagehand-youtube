@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documents · Account settings · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js?v=4"></script>
+</head>
+<body data-nav="settings">
+  <div id="shell-top"></div>
+  <main class="page">
+    <div class="crumbs"><a href="settings.html">Account settings</a><span>/</span>Documents</div>
+    <div class="page-head"><div><h1>Account settings</h1><p class="sub">Manage your contractor profile, alerts, sign-in and documents.</p></div></div>
+    <div class="settings">
+      <nav class="settings-nav" aria-label="Settings">
+        <h2>Settings</h2>
+        <ul><li><a href="settings.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14c.6-2.7 2.7-4.25 5.25-4.25S12.65 11.3 13.25 14"/></svg>Profile</a></li><li><a href="settings-notifications.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11Z"/><path d="M6.5 14h3"/></svg>Notifications</a></li><li><a href="settings-security.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1.75 13 3.5v4c0 3.2-2.1 5.6-5 6.75C5.1 13.1 3 10.7 3 7.5v-4L8 1.75Z"/></svg>Security</a></li><li><a href="settings-documents.html" aria-current="page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg>Documents</a></li></ul>
+        <p class="sub-note">Some fields are managed by your Northgrid project lead.</p>
+      </nav>
+      <div>
+        <section class="panel" aria-labelledby="h-docs">
+          <div class="panel-head"><h2 id="h-docs">Documents</h2><span class="meta">Vendor record <span class="mono">VND-21907</span></span></div>
+          <div class="tabs" role="tablist" aria-label="Document categories">
+            <button type="button" class="tab" role="tab" id="tab-contracts" aria-controls="panel-contracts" aria-selected="true">Contracts <span class="count">3</span></button>
+            <button type="button" class="tab" role="tab" id="tab-tax" aria-controls="panel-tax" aria-selected="false" tabindex="-1">Tax forms <span class="count">3</span></button>
+            <button type="button" class="tab" role="tab" id="tab-finance" aria-controls="panel-finance" aria-selected="false" tabindex="-1">Finance <span class="count" id="inv-count"></span></button>
+          </div>
+
+          <div role="tabpanel" id="panel-contracts" aria-labelledby="tab-contracts" tabindex="0">
+            <div class="tabpanel-intro"><p>Signed agreements between you and Northgrid Analytics Pvt. Ltd. Originals are held by Northgrid legal.</p></div>
+            <div class="table-wrap"><table class="data">
+              <caption class="sr-only">Contracts</caption>
+              <thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Status</th><th class="num"><span class="sr-only">Access</span></th></tr></thead>
+              <tbody>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>Master Services Agreement</strong><div class="desc mono">NG-MSA-2025-0219</div></div></div></td><td>Agreement</td><td class="mono">12 Mar 2025</td><td><span class="badge ok">Signed</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>Statement of Work 04 — Grid UI</strong><div class="desc mono">NG-SOW-2026-04</div></div></div></td><td>Statement of work</td><td class="mono">02 Jun 2026</td><td><span class="badge ok">Active</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>Mutual NDA</strong><div class="desc mono">NG-NDA-2025-0219</div></div></div></td><td>Confidentiality</td><td class="mono">10 Mar 2025</td><td><span class="badge ok">Signed</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div role="tabpanel" id="panel-tax" aria-labelledby="tab-tax" tabindex="0" hidden>
+            <div class="tabpanel-intro"><p>Tax deduction certificates and KYC records issued for your vendor account.</p></div>
+            <div class="table-wrap"><table class="data">
+              <caption class="sr-only">Tax forms</caption>
+              <thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Status</th><th class="num"><span class="sr-only">Access</span></th></tr></thead>
+              <tbody>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>TDS certificate (Form 16A), Q2 FY 2026-27</strong><div class="desc mono">TDS-16A-Q2-2627</div></div></div></td><td>Tax deduction</td><td class="mono">15 Nov 2026</td><td><span class="badge ok">Issued</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>TDS certificate (Form 16A), Q1 FY 2026-27</strong><div class="desc mono">TDS-16A-Q1-2627</div></div></div></td><td>Tax deduction</td><td class="mono">14 Aug 2026</td><td><span class="badge ok">Issued</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+<tr><td><div class="doc-name"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg><div><strong>GST registration certificate</strong><div class="desc mono">GSTIN on file</div></div></div></td><td>Vendor KYC</td><td class="mono">12 Mar 2025</td><td><span class="badge neutral">Verified</span></td><td class="num"><span class="restricted">Request a copy from legal</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div role="tabpanel" id="panel-finance" aria-labelledby="tab-finance" tabindex="0" hidden>
+            <div class="summary" id="fin-summary"></div>
+            <div class="table-wrap"><table class="data tight">
+              <caption class="sr-only">Invoices</caption>
+              <thead><tr><th>Invoice</th><th>Period</th><th>Issued</th><th class="col-due">Due</th><th class="num">Amount incl. GST</th><th>Status</th><th><span class="sr-only">Download</span></th></tr></thead>
+              <tbody id="invoice-rows"></tbody>
+            </table></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="shell-foot"></div>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var P = window.PORTAL;
+    var inv = P.invoices.slice().sort(function (a, b) { return b.issueDate.localeCompare(a.issueDate); });
+    var dlIcon = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 1.5v6.5M3 5.5 6 8.5 9 5.5M1.5 10.5h9"/></svg>';
+    var badge = { "Paid": "ok", "Processing": "warn", "Overdue": "crit" };
+    document.getElementById("inv-count").textContent = inv.length;
+    document.getElementById("invoice-rows").innerHTML = inv.map(function (i) {
+      return "<tr>" +
+        '<td><span class="mono">' + i.number + '</span><div class="desc trunc">' + i.lineItems.map(function (l) { return l.description; }).join(" · ") + "</div></td>" +
+        '<td class="nowrap">' + i.period + "</td>" +
+        '<td class="mono nowrap">' + NG.date(i.issueDate) + "</td>" +
+        '<td class="mono nowrap col-due">' + NG.date(i.dueDate) + "</td>" +
+        '<td class="num mono"><strong>' + NG.inr(i.total) + '</strong><div class="desc">GST ' + NG.inr(i.tax) + "</div></td>" +
+        '<td><span class="badge ' + (badge[i.status] || "neutral") + '">' + i.status + "</span></td>" +
+        '<td class="num"><a class="dl" href="' + i.file + '" download aria-label="Download invoice ' + i.number + " (" + i.period + ')">' + dlIcon + "Download</a></td>" +
+        "</tr>";
+    }).join("");
+    var paid = inv.filter(function (i) { return i.status === "Paid"; }).reduce(function (s, i) { return s + i.total; }, 0);
+    var open = inv.filter(function (i) { return i.status !== "Paid"; }).reduce(function (s, i) { return s + i.total; }, 0);
+    document.getElementById("fin-summary").innerHTML =
+      '<div><span class="label">Invoices on file</span><div class="value">' + inv.length + "</div></div>" +
+      '<div><span class="label">Paid to date</span><div class="value">' + NG.inr(paid) + "</div></div>" +
+      '<div><span class="label">In processing</span><div class="value">' + NG.inr(open) + "</div></div>" +
+      '<div><span class="label">Payment terms</span><div class="value">Net 14</div></div>';
+
+    // Tabs
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t, false); });
+      t.addEventListener("keydown", function (e) {
+        var n = null;
+        if (e.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+        if (e.key === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === "Home") n = tabs[0];
+        if (e.key === "End") n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); select(n, true); }
+      });
+    });
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-page="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Network · last 12 weeks</p>
+      <h1 class="page-title">Analytics</h1>
+      <p class="page-sub">Listening and viewing across the shows you're attached to. Figures refresh nightly.</p>
+    </div>
+  </div>
+
+  <dl class="stats">
+    <div class="stat"><dt>Plays, 28d</dt><dd class="num">684K<span class="delta">+9.1%</span></dd></div>
+    <div class="stat"><dt>Avg. completion</dt><dd class="num">71%<span class="delta">+3 pts</span></dd></div>
+    <div class="stat"><dt>Clips generated</dt><dd class="num">1,942<span class="delta">New this quarter</span></dd></div>
+    <div class="stat"><dt>Transcript searches</dt><dd class="num">38.2K<span class="delta down">Flat</span></dd></div>
+  </dl>
+
+  <div class="grid-2">
+    <section class="panel" aria-labelledby="plays-h">
+      <div class="panel-head"><h2 id="plays-h">Weekly plays</h2><p>Thousands</p></div>
+      <div class="chart" role="img" aria-label="Weekly plays over 12 weeks, rising from 118 thousand to 184 thousand">
+        <div class="bar"><i style="height:52%"></i><span>W37</span></div>
+        <div class="bar"><i style="height:55%"></i><span>W38</span></div>
+        <div class="bar"><i style="height:50%"></i><span>W39</span></div>
+        <div class="bar"><i style="height:58%"></i><span>W40</span></div>
+        <div class="bar"><i style="height:61%"></i><span>W41</span></div>
+        <div class="bar"><i style="height:60%"></i><span>W42</span></div>
+        <div class="bar"><i style="height:66%"></i><span>W43</span></div>
+        <div class="bar"><i style="height:70%"></i><span>W44</span></div>
+        <div class="bar"><i style="height:68%"></i><span>W45</span></div>
+        <div class="bar"><i style="height:74%"></i><span>W46</span></div>
+        <div class="bar"><i style="height:79%"></i><span>W47</span></div>
+        <div class="bar on"><i style="height:82%"></i><span>W48</span></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="top-h">
+      <div class="panel-head"><h2 id="top-h">Top shows</h2><p>28d plays</p></div>
+      <ol class="ranked">
+        <li>Night Shift Radio<span class="n">212K</span></li>
+        <li>Dead Air Club<span class="n">164K</span></li>
+        <li>Half-Life of Facts<span class="n">121K</span></li>
+        <li>Monsoon Mixtape<span class="n">98K</span></li>
+        <li>The Long Cut<span class="n">54K</span></li>
+      </ol>
+    </section>
+  </div>
+</main>
+<script>KB.shell("analytics");</script>
+</body>
+</html>

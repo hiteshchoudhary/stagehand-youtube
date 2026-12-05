@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Tamarind &amp; Co. Supplier Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script>
+  if (/(?:^|; )tamarind_session=1(?:;|$)/.test(document.cookie)) location.replace("orders.html");
+</script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="login">
+<div class="announce" role="region" aria-label="Announcement"><span class="tag">Notice</span><span><strong>Christmas &amp; New Year’s Eve menus:</strong> supplier submissions due by 15 Dec.</span></div>
+
+<div class="login-wrap">
+  <aside class="login-side" aria-label="About the supplier portal">
+    <div id="side-brand"></div>
+    <div>
+      <blockquote>Good kitchens run on <em>good partners.</em></blockquote>
+      <ul class="facts-list">
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Track purchase orders across all 14 outlets in Pune, Mumbai and Goa</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Confirm deliveries and download GST invoices</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Payments released every Friday on approved invoices</li>
+      </ul>
+    </div>
+    <div class="foot">Supplier desk: Mon–Sat, 9am–7pm IST · suppliers@tamarindco.in</div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card">
+      <div class="eyebrow">Vendor &amp; supplier access</div>
+      <h1>Sign in to your account</h1>
+      <p class="lede">Use the email address registered with Tamarind &amp; Co. procurement.</p>
+
+      <div class="form-error" id="login-error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.8v3.6M8 10.8v.2" stroke-linecap="round"/></svg>
+        <span id="login-error-text">The email or password you entered is incorrect.</span>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="remember" name="remember" checked> Keep me signed in</label>
+          <a href="mailto:suppliers@tamarindco.in?subject=Supplier%20portal%20password%20reset">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+      <p class="help">New supplier? Onboarding is by invitation from our procurement team. Write to <a href="mailto:suppliers@tamarindco.in">suppliers@tamarindco.in</a>.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.getElementById("side-brand").innerHTML = TAM.brandHTML("index.html");
+  (function () {
+    var form = document.getElementById("login-form");
+    var err = document.getElementById("login-error");
+    var errText = document.getElementById("login-error-text");
+    var email = document.getElementById("email");
+    var pw = document.getElementById("password");
+    function fail(msg, focusEl) {
+      errText.textContent = msg;
+      err.hidden = false;
+      email.setAttribute("aria-invalid", "true");
+      pw.setAttribute("aria-invalid", "true");
+      focusEl.focus();
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var L = window.PORTAL.login;
+      var ev = email.value.trim().toLowerCase();
+      if (!ev || !pw.value) { fail("Enter your email address and password.", ev ? pw : email); return; }
+      if (ev === L.email.toLowerCase() && pw.value === L.password) {
+        err.hidden = true;
+        document.cookie = "tamarind_session=1; path=/; max-age=2592000; SameSite=Lax";
+        location.href = "orders.html";
+      } else {
+        pw.value = "";
+        fail("The email or password you entered is incorrect.", pw);
+      }
+    });
+    [email, pw].forEach(function (i) {
+      i.addEventListener("input", function () { i.removeAttribute("aria-invalid"); });
+    });
+  })();
+</script>
+</body>
+</html>

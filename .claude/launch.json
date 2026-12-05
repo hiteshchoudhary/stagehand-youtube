@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dashboard-demo", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo"], "port": 5173 },
+    { "name": "portals", "runtimeExecutable": "npm", "runtimeArgs": ["run", "portal"], "port": 5101 }
+  ]
+}

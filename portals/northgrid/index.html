@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+</head>
+<body>
+  <div class="auth">
+    <main class="auth-main">
+      <a class="logo" href="index.html" aria-label="Northgrid">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="21" fill="none" stroke="#0e1217"/>
+          <path d="M7.5 0.5v21M14.5 0.5v21M0.5 7.5h21M0.5 14.5h21" stroke="#0e1217"/>
+          <rect x="14.5" y="0.5" width="7" height="7" fill="#00c37a"/>
+          <rect x="7.5" y="7.5" width="7" height="7" fill="#0e1217"/>
+          <rect x="0.5" y="14.5" width="7" height="7" fill="#0e1217"/>
+        </svg>
+        <span class="logo-word">Northgrid <span>Contractor</span></span>
+      </a>
+
+      <div class="auth-form-wrap">
+        <!-- Step 1: email -->
+        <section class="auth-step" id="step-email" aria-labelledby="h-email">
+          <h1 id="h-email">Sign in to Northgrid</h1>
+          <p class="lede">Use the work email your Northgrid project lead invited.</p>
+          <form id="form-email" novalidate>
+            <div class="field">
+              <label for="email">Work email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="username" required aria-describedby="email-error">
+              <p class="error" id="email-error" role="alert"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Continue</button>
+          </form>
+          <p class="auth-note">Single sign-on for Northgrid staff is available on the internal network. Contractors sign in with email and password.</p>
+        </section>
+
+        <!-- Step 2: password -->
+        <section class="auth-step" id="step-password" aria-labelledby="h-password" hidden>
+          <h1 id="h-password">Enter your password</h1>
+          <p class="lede">Signing in to the west-region workspace.</p>
+          <div class="who">
+            <span class="mono" id="who-email"></span>
+            <button type="button" class="linklike" id="not-you">Not you?</button>
+          </div>
+          <form id="form-password" novalidate>
+            <div class="field">
+              <div class="auth-row">
+                <label for="password">Password</label>
+                <a href="#" class="hint" onclick="return false">Forgot password?</a>
+              </div>
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
+              <p class="error" id="password-error" role="alert"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="auth-foot">
+        <span>© 2026 Northgrid Analytics Pvt. Ltd., Bengaluru</span>
+        <span><a href="#" class="muted">Privacy</a> · <a href="#" class="muted">Terms</a></span>
+      </div>
+    </main>
+
+    <aside class="auth-side" aria-label="Platform status">
+      <svg class="mesh" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="#1f2730" stroke-width="1">
+          <path d="M0 100H600M0 200H600M0 300H600M0 400H600M0 500H600M0 600H600M0 700H600"/>
+          <path d="M100 0V800M200 0V800M300 0V800M400 0V800M500 0V800"/>
+        </g>
+        <g stroke="#3a4552" stroke-width="1" fill="none">
+          <path d="M100 200L200 300L300 300L400 200L500 300M200 300L200 500L300 600L400 500L500 500M300 300L300 400L400 500M400 200L400 100"/>
+        </g>
+        <g fill="#0e1217" stroke="#7d8894">
+          <rect x="96" y="196" width="8" height="8"/><rect x="196" y="296" width="8" height="8"/>
+          <rect x="296" y="296" width="8" height="8"/><rect x="496" y="296" width="8" height="8"/>
+          <rect x="196" y="496" width="8" height="8"/><rect x="296" y="596" width="8" height="8"/>
+          <rect x="496" y="496" width="8" height="8"/><rect x="296" y="396" width="8" height="8"/>
+          <rect x="396" y="96" width="8" height="8"/>
+        </g>
+        <g fill="#00c37a"><rect x="395" y="195" width="10" height="10"/><rect x="395" y="495" width="10" height="10"/></g>
+        <path d="M400 200L500 300M400 500L500 500" stroke="#00c37a" stroke-width="1.5"/>
+      </svg>
+      <div class="readout">
+        <span>NODES <b>2,184</b></span>
+        <span>FREQ <b>49.98 Hz</b></span>
+        <span>STATUS <i>NOMINAL</i></span>
+      </div>
+      <blockquote>
+        <p>Sub-second telemetry from 2,184 substations, one model of the grid.</p>
+        <footer>NORTHGRID / WEST REGION / v4.12</footer>
+      </blockquote>
+    </aside>
+  </div>
+
+  <script>
+  (function () {
+    var P = window.PORTAL;
+    var COOKIE = P.id + "_session";
+    if (document.cookie.split(";").some(function (c) { return c.trim() === COOKIE + "=1"; })) {
+      window.location.replace("overview.html");
+      return;
+    }
+    var s1 = document.getElementById("step-email");
+    var s2 = document.getElementById("step-password");
+    var email = document.getElementById("email");
+    var pass = document.getElementById("password");
+    var eErr = document.getElementById("email-error");
+    var pErr = document.getElementById("password-error");
+    var errIcon = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="currentColor"/><path d="M6 3v4M6 8.3v1" stroke="currentColor" stroke-width="1.3"/></svg>';
+
+    function showErr(input, el, msg) {
+      el.innerHTML = errIcon + "<span>" + msg + "</span>";
+      el.classList.add("show");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+    }
+    function clearErr(input, el) {
+      el.classList.remove("show");
+      el.textContent = "";
+      input.removeAttribute("aria-invalid");
+    }
+    email.addEventListener("input", function () { clearErr(email, eErr); });
+    pass.addEventListener("input", function () { clearErr(pass, pErr); });
+
+    function goStep1() {
+      s2.hidden = true; s1.hidden = false;
+      pass.value = ""; clearErr(pass, pErr);
+      document.title = "Sign in · Northgrid";
+      email.focus(); email.select();
+    }
+    function goStep2(addr) {
+      document.getElementById("who-email").textContent = addr;
+      s1.hidden = true; s2.hidden = false;
+      document.title = "Enter password · Northgrid";
+      pass.focus();
+    }
+
+    document.getElementById("form-email").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = email.value.trim().toLowerCase();
+      if (!v) return showErr(email, eErr, "Enter your work email.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return showErr(email, eErr, "Enter a valid email address, like name@company.com.");
+      if (v !== P.login.email.toLowerCase()) return showErr(email, eErr, "We couldn’t find a Northgrid account for that email. Check the address or ask your project lead for an invite.");
+      goStep2(v);
+    });
+    document.getElementById("not-you").addEventListener("click", goStep1);
+
+    document.getElementById("form-password").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!pass.value) return showErr(pass, pErr, "Enter your password.");
+      if (pass.value !== P.login.password) {
+        pass.value = "";
+        return showErr(pass, pErr, "Incorrect password. Try again or reset it.");
+      }
+      document.cookie = COOKIE + "=1; path=/; max-age=2592000";
+      window.location.href = "overview.html";
+    });
+
+    email.focus();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices · Tamarind &amp; Co. Supplier Portal</title>
+<script>if (!/(?:^|; )tamarind_session=1(?:;|$)/.test(document.cookie)) location.replace("index.html");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="invoices">
+<div id="chrome-top"></div>
+
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Accounts payable</div>
+      <h1>Invoices</h1>
+      <p>Invoices raised against your purchase orders. Approved invoices are paid every Friday to the bank account on file.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-outline" href="help.html#invoicing">Invoicing guidelines</a>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="Invoice summary">
+    <div class="stat"><div class="k">Outstanding</div><div class="v terra" id="st-out"></div><div class="d" id="st-out-d"></div></div>
+    <div class="stat"><div class="k">Paid, FY 2026–27</div><div class="v green" id="st-paid"></div><div class="d" id="st-paid-d"></div></div>
+    <div class="stat"><div class="k">Last invoice</div><div class="v" id="st-last"></div><div class="d" id="st-last-d"></div></div>
+    <div class="stat"><div class="k">Payment terms</div><div class="v">Net 14</div><div class="d">Friday payment run</div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="inv-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="inv-title">All invoices</h2>
+        <div class="meta" id="inv-meta"></div>
+      </div>
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Filter by status">
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="Paid">Paid</button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="Pending">Pending</button>
+        </div>
+        <label for="fy">Financial year</label>
+        <select id="fy" class="select">
+          <option>FY 2026–27</option>
+          <option disabled>FY 2025–26 (archived)</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data" id="inv-table">
+        <caption class="sr-only">Invoices issued to Tamarind &amp; Co., newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            <th scope="col">Invoice #</th>
+            <th scope="col">Issued</th>
+            <th scope="col" class="r">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="inv-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="chrome-bottom"></div>
+
+<!-- Details drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawer-title"></h2>
+      <div class="sub" id="drawer-sub"></div>
+    </div>
+    <button type="button" class="close-x" id="drawer-close" aria-label="Close invoice details"></button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<!-- Report issue modal -->
+<div class="modal" id="issue-modal" role="dialog" aria-modal="true" aria-labelledby="issue-title" hidden>
+  <form id="issue-form">
+    <h2 id="issue-title" style="font-size:24px;margin-bottom:4px">Report an issue</h2>
+    <p style="margin:0 0 16px;color:var(--ink-2);font-size:14px" id="issue-sub"></p>
+    <div class="field">
+      <label for="issue-type">What’s wrong?</label>
+      <select id="issue-type">
+        <option>Payment not received</option>
+        <option>Amount is incorrect</option>
+        <option>GST details are incorrect</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="issue-msg">Details</label>
+      <textarea id="issue-msg" placeholder="Tell our accounts team what needs fixing"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" id="issue-cancel">Cancel</button>
+      <button type="submit" class="btn btn-green">Send to accounts</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var T = window.TAM, P = T.P, I = window.TAM_ICONS;
+  var invoices = P.invoices.slice().sort(function (a, b) { return b.issueDate.localeCompare(a.issueDate); });
+  var filter = "all";
+  var openMenu = null; // { btn, menu }
+  var lastFocus = null;
+
+  // Summary
+  var outstanding = invoices.filter(function (i) { return i.status !== "Paid"; });
+  var paid = invoices.filter(function (i) { return i.status === "Paid"; });
+  document.getElementById("st-out").textContent = T.inr(outstanding.reduce(function (s, i) { return s + i.total; }, 0));
+  document.getElementById("st-out-d").textContent = outstanding.length ? outstanding.length + " awaiting payment" : "Nothing due";
+  document.getElementById("st-paid").textContent = T.inr(paid.reduce(function (s, i) { return s + i.total; }, 0));
+  document.getElementById("st-paid-d").textContent = paid.length + " invoices settled";
+  document.getElementById("st-last").textContent = invoices[0].number;
+  document.getElementById("st-last-d").textContent = invoices[0].period + " · " + T.inr(invoices[0].total);
+
+  function badge(status) {
+    var cls = { Paid: "paid", Pending: "pending", Overdue: "overdue" }[status] || "neutral";
+    return '<span class="badge ' + cls + '">' + T.esc(status) + "</span>";
+  }
+
+  function render() {
+    var rows = invoices.filter(function (i) { return filter === "all" || i.status === filter; });
+    document.getElementById("inv-meta").textContent = rows.length + (rows.length === 1 ? " invoice" : " invoices") + " · newest first";
+    var body = document.getElementById("inv-body");
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty">No invoices match this filter.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map(function (inv) {
+      var id = inv.number;
+      var label = "Download invoice " + id + " (" + inv.period + ")";
+      return "<tr data-invoice=\"" + T.esc(id) + "\">" +
+        '<td class="strong">' + T.esc(inv.period) + "</td>" +
+        '<td class="mono">' + T.esc(id) + "</td>" +
+        '<td class="num">' + T.fmtDate(inv.issueDate) + '<span class="sub">Due ' + T.fmtDate(inv.dueDate) + "</span></td>" +
+        '<td class="num r strong">' + T.inr(inv.total) + "</td>" +
+        "<td>" + badge(inv.status) + "</td>" +
+        '<td class="actions-cell">' +
+          '<button type="button" class="kebab" id="act-' + id + '" aria-label="More actions for invoice ' + T.esc(id) + '" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-' + id + '">⋯</button>' +
+          '<div class="row-menu" id="menu-' + id + '" role="menu" aria-labelledby="act-' + id + '" hidden>' +
+            '<button type="button" role="menuitem" tabindex="-1" data-act="details">' + I.eye + "View details</button>" +
+            '<a role="menuitem" tabindex="-1" href="' + T.esc(inv.file) + '" download aria-label="' + T.esc(label) + '">' + I.down + "Download PDF</a>" +
+            '<div class="sep" role="separator"></div>' +
+            '<button type="button" role="menuitem" tabindex="-1" class="danger" data-act="issue">' + I.flag + "Report an issue</button>" +
+          "</div>" +
+        "</td></tr>";
+    }).join("");
+  }
+
+  function items(menu) { return Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]')); }
+
+  function openFor(btn, focusIndex) {
+    closeMenu(false);
+    var menu = document.getElementById(btn.getAttribute("aria-controls"));
+    menu.hidden = false;
+    menu.classList.remove("up");
+    var r = menu.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 8) menu.classList.add("up");
+    btn.setAttribute("aria-expanded", "true");
+    openMenu = { btn: btn, menu: menu };
+    var list = items(menu);
+    if (focusIndex != null) list[(focusIndex + list.length) % list.length].focus();
+  }
+
+  function closeMenu(returnFocus) {
+    if (!openMenu) return;
+    openMenu.menu.hidden = true;
+    openMenu.btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) openMenu.btn.focus();
+    openMenu = null;
+  }
+
+  var body = document.getElementById("inv-body");
+  body.addEventListener("click", function (e) {
+    var btn = e.target.closest(".kebab");
+    if (btn) {
+      if (openMenu && openMenu.btn === btn) closeMenu(false);
+      else openFor(btn, e.detail === 0 ? 0 : null);
+      return;
+    }
+    var item = e.target.closest('[role="menuitem"]');
+    if (item && openMenu) {
+      var id = item.closest("tr").dataset.invoice;
+      var act = item.dataset.act;
+      var trigger = openMenu.btn;
+      if (item.tagName === "A") {
+        setTimeout(function () { closeMenu(false); T.toast("Downloading " + id + ".pdf"); }, 0);
+        return;
+      }
+      closeMenu(false);
+      lastFocus = trigger;
+      if (act === "details") showDetails(id);
+      if (act === "issue") showIssue(id);
+    }
+  });
+
+  body.addEventListener("keydown", function (e) {
+    var btn = e.target.closest(".kebab");
+    if (btn && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      openFor(btn, e.key === "ArrowDown" ? 0 : -1);
+      return;
+    }
+    if (!openMenu || !openMenu.menu.contains(e.target)) return;
+    var list = items(openMenu.menu);
+    var idx = list.indexOf(e.target);
+    if (e.key === "ArrowDown") { e.preventDefault(); list[(idx + 1) % list.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); list[(idx - 1 + list.length) % list.length].focus(); }
+    else if (e.key === "Home") { e.preventDefault(); list[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); list[list.length - 1].focus(); }
+    else if (e.key === "Tab") { closeMenu(false); }
+    else if (e.key === " " && e.target.tagName === "A") { e.preventDefault(); e.target.click(); }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (openMenu && !openMenu.menu.contains(e.target) && !openMenu.btn.contains(e.target)) closeMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (openMenu) { closeMenu(true); return; }
+    if (!drawer.hidden) closeDrawer();
+    if (!modal.hidden) closeIssue();
+  });
+  window.addEventListener("resize", function () { closeMenu(false); });
+
+  // Filters
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (c) {
+    c.addEventListener("click", function () {
+      filter = c.dataset.filter;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (o) { o.setAttribute("aria-pressed", String(o === c)); });
+      closeMenu(false);
+      render();
+    });
+  });
+
+  // Drawer
+  var drawer = document.getElementById("drawer");
+  var scrim = document.getElementById("scrim");
+  document.getElementById("drawer-close").innerHTML = I.x;
+  function find(id) { return invoices.filter(function (i) { return i.number === id; })[0]; }
+  function showDetails(id) {
+    var inv = find(id);
+    document.getElementById("drawer-title").textContent = "Invoice " + inv.number;
+    document.getElementById("drawer-sub").textContent = inv.period + " · billed to Tamarind Hospitality Pvt. Ltd.";
+    document.getElementById("drawer-body").innerHTML =
+      '<dl class="facts">' +
+        "<div><dt>Status</dt><dd>" + badge(inv.status) + "</dd></div>" +
+        "<div><dt>Total</dt><dd>" + T.inr(inv.total) + "</dd></div>" +
+        "<div><dt>Issued</dt><dd>" + T.fmtDate(inv.issueDate) + "</dd></div>" +
+        "<div><dt>Due</dt><dd>" + T.fmtDate(inv.dueDate) + "</dd></div>" +
+        "<div><dt>Vendor</dt><dd>" + T.esc(P.freelancer.name) + "</dd></div>" +
+        "<div><dt>Vendor GSTIN</dt><dd>" + T.esc(P.freelancer.gstin) + "</dd></div>" +
+      "</dl>" +
+      '<table class="lines"><caption class="sr-only">Line items</caption><thead><tr><th scope="col">Description</th><th scope="col" class="r">Amount</th></tr></thead><tbody>' +
+        inv.lineItems.map(function (l) { return "<tr><td>" + T.esc(l.description) + '</td><td class="r">' + T.inr(l.amount) + "</td></tr>"; }).join("") +
+      "</tbody><tfoot>" +
+        '<tr><td>Subtotal</td><td class="r">' + T.inr(inv.subtotal) + "</td></tr>" +
+        '<tr><td>GST (18%)</td><td class="r">' + T.inr(inv.tax) + "</td></tr>" +
+        '<tr class="total"><td>Total</td><td class="r">' + T.inr(inv.total) + "</td></tr>" +
+      "</tfoot></table>" +
+      '<div class="note-box">To download the PDF, close this panel and use the row’s actions menu. Queries go to accounts@tamarindco.in, quoting ' + T.esc(inv.number) + ".</div>";
+    scrim.hidden = false; drawer.hidden = false;
+    document.getElementById("drawer-close").focus();
+  }
+  function closeDrawer() {
+    drawer.hidden = true; scrim.hidden = true;
+    if (lastFocus) lastFocus.focus();
+  }
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", function () { if (!drawer.hidden) closeDrawer(); if (!modal.hidden) closeIssue(); });
+
+  // Issue modal
+  var modal = document.getElementById("issue-modal");
+  var issueFor = null;
+  function showIssue(id) {
+    issueFor = id;
+    document.getElementById("issue-sub").textContent = "Invoice " + id + " · our accounts team replies within 2 working days.";
+    document.getElementById("issue-msg").value = "";
+    scrim.hidden = false; modal.hidden = false;
+    document.getElementById("issue-type").focus();
+  }
+  function closeIssue() {
+    modal.hidden = true; scrim.hidden = true;
+    if (lastFocus) lastFocus.focus();
+  }
+  document.getElementById("issue-cancel").addEventListener("click", closeIssue);
+  document.getElementById("issue-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    closeIssue();
+    T.toast("Thanks. Your query on " + issueFor + " has been sent to accounts.");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

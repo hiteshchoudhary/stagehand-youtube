@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assets · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js?v=4"></script>
+</head>
+<body data-nav="assets">
+  <div id="shell-top"></div>
+  <main class="page">
+    <div class="page-head">
+      <div><h1>Assets</h1><p class="sub">2,184 monitored assets in west region · showing 10</p></div>
+      <div style="display:flex;gap:8px"><label for="asset-type" class="sr-only">Asset type</label>
+        <select id="asset-type" class="input" style="height:32px;width:170px;font-size:13px"><option>All asset types</option><option>Substations</option><option>Feeders</option><option>Transformers</option><option>Lines</option><option>Generators</option></select>
+        <button type="button" class="btn">Export</button></div>
+    </div>
+    <section class="panel" aria-label="Asset register">
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Name</th><th>Asset ID</th><th>Type</th><th>Location</th><th>Rating</th><th>Last inspection</th><th>State</th></tr></thead>
+        <tbody>
+<tr><td>Talegaon 400 kV</td><td class="mono">SS-MH-0412</td><td>Substation</td><td>Pune, MH</td><td class="mono">400/220 kV</td><td class="mono">2026-11-30</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Kalwa 220 kV</td><td class="mono">SS-MH-0218</td><td>Substation</td><td>Thane, MH</td><td class="mono">220/33 kV</td><td class="mono">2026-11-29</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Asoj 400 kV</td><td class="mono">SS-GJ-0407</td><td>Substation</td><td>Vadodara, GJ</td><td class="mono">400/220 kV</td><td class="mono">2026-12-01</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Bhilai 220 kV</td><td class="mono">SS-CG-0231</td><td>Substation</td><td>Durg, CG</td><td class="mono">220/132 kV</td><td class="mono">2026-12-04</td><td><span class="badge crit">Fault</span></td></tr>
+<tr><td>Feeder F-118</td><td class="mono">FD-CG-0118</td><td>Feeder</td><td>Durg, CG</td><td class="mono">33 kV</td><td class="mono">2026-12-04</td><td><span class="badge crit">Tripped</span></td></tr>
+<tr><td>Transformer T-3</td><td class="mono">TX-MH-4120</td><td>Transformer</td><td>Pune, MH</td><td class="mono">400/220 kV</td><td class="mono">2026-10-17</td><td><span class="badge warn">Maintenance</span></td></tr>
+<tr><td>Itarsi 400 kV</td><td class="mono">SS-MP-0409</td><td>Substation</td><td>Narmadapuram, MP</td><td class="mono">400/220 kV</td><td class="mono">2026-11-28</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Solar park Charanka</td><td class="mono">GN-GJ-1102</td><td>Generator</td><td>Patan, GJ</td><td class="mono">66 kV</td><td class="mono">2026-12-02</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Line Asoj–Talegaon</td><td class="mono">LN-WR-0091</td><td>Line</td><td>GJ–MH</td><td class="mono">400 kV</td><td class="mono">2026-11-21</td><td><span class="badge ok">Online</span></td></tr>
+<tr><td>Wind cluster Satara</td><td class="mono">GN-MH-1207</td><td>Generator</td><td>Satara, MH</td><td class="mono">33 kV</td><td class="mono">2026-11-26</td><td><span class="badge neutral">Curtailed</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+  <div id="shell-foot"></div>
+</body>
+</html>

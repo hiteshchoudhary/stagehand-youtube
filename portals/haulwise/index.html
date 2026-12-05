@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor sign in · Haulwise Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>if (HW.hasSession()) location.replace("dashboard.html");</script>
+</head>
+<body>
+<div class="login-wrap">
+  <section class="login-side" aria-label="About Haulwise">
+    <div id="brand"></div>
+    <svg class="route" width="460" height="300" viewBox="0 0 460 300" aria-hidden="true">
+      <g fill="none" stroke="#353b42" stroke-width="1">
+        <path d="M0 60h460M0 120h460M0 180h460M0 240h460M80 0v300M180 0v300M280 0v300M380 0v300"/>
+      </g>
+      <path d="M40 250 L80 240 L130 180 L180 180 L230 120 L300 120 L340 70 L420 60" fill="none" stroke="#F2A900" stroke-width="3" stroke-dasharray="1 0"/>
+      <g fill="#1f2328" stroke="#F2A900" stroke-width="2">
+        <circle cx="40" cy="250" r="6"/><circle cx="130" cy="180" r="5"/><circle cx="230" cy="120" r="5"/><circle cx="340" cy="70" r="5"/>
+      </g>
+      <rect x="412" y="52" width="16" height="16" fill="#F2A900"/>
+      <g font-family="JetBrains Mono, monospace" font-size="10" fill="#8a939c">
+        <text x="50" y="270">PNQ-DC1</text><text x="140" y="200">NSK-HUB</text><text x="240" y="140">SRT-XD</text><text x="350" y="90">AMD-02</text>
+      </g>
+    </svg>
+    <div>
+      <h2>Freight moves on <span>time</span>. So should your invoices.</h2>
+      <p class="lede">Submit invoices, track remittances and download statements for every engagement with Haulwise fleet and freight operations.</p>
+      <div class="login-stats">
+        <div><b>1,240+</b><span>Fleet units</span></div>
+        <div><b>38</b><span>Depots</span></div>
+        <div><b>Net 15</b><span>Vendor terms</span></div>
+      </div>
+    </div>
+    <div class="login-legal">&copy; 2026 Haulwise Logistics Pvt. Ltd. &middot; Plot 14, MIDC Chakan Phase II, Pune 410501</div>
+  </section>
+
+  <main class="login-main">
+    <div class="eyebrow">Vendor access</div>
+    <h1>Sign in to the vendor portal</h1>
+    <p class="sub">Use the Vendor ID on your onboarding letter and your 6-digit portal PIN.</p>
+
+    <div class="alert" id="err" role="alert" aria-live="assertive">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.01"/></svg>
+      <span id="err-text">Vendor ID or PIN is incorrect. Check both and try again.</span>
+    </div>
+
+    <form id="login" novalidate>
+      <div class="field" id="f-vid">
+        <label for="vendor-id">Vendor ID</label>
+        <input id="vendor-id" name="vendorId" class="mono" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="VEN-00000" required>
+      </div>
+      <div class="field" id="f-pin">
+        <label for="pin">6-digit PIN</label>
+        <input id="pin" name="pin" class="mono" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
+        <div class="hint">Numbers only. 5 failed attempts will lock the PIN for 15 minutes.</div>
+      </div>
+      <button type="submit" class="btn amber block">Sign in</button>
+    </form>
+
+    <div class="login-foot">
+      <span>Forgot your PIN? Contact your Haulwise procurement lead.</span>
+      <a href="#" onclick="return false">Vendor onboarding</a>
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById("brand").innerHTML = HW.brand("index.html");
+(function () {
+  var form = document.getElementById("login");
+  var vid = document.getElementById("vendor-id");
+  var pin = document.getElementById("pin");
+  var err = document.getElementById("err");
+  var errText = document.getElementById("err-text");
+  pin.addEventListener("input", function () { pin.value = pin.value.replace(/\D/g, "").slice(0, 6); });
+  function fail(msg) {
+    errText.textContent = msg;
+    err.classList.add("show");
+    document.getElementById("f-vid").setAttribute("data-invalid", "");
+    document.getElementById("f-pin").setAttribute("data-invalid", "");
+    vid.setAttribute("aria-invalid", "true");
+    pin.setAttribute("aria-invalid", "true");
+    pin.value = "";
+    pin.focus();
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = vid.value.trim().toUpperCase();
+    var p = pin.value.trim();
+    if (!v || !/^\d{6}$/.test(p)) { fail("Enter your Vendor ID and a 6-digit numeric PIN."); return; }
+    if (v === PORTAL.login.vendorId.toUpperCase() && p === PORTAL.login.pin) {
+      HW.setSession();
+      location.href = "dashboard.html";
+    } else {
+      fail("Vendor ID or PIN is incorrect. Check both and try again.");
+    }
+  });
+})();
+</script>
+</body>
+</html>

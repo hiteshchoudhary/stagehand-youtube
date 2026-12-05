@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-page="login">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>if (KB.hasSession()) window.location.replace("app.html");</script>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side" aria-label="About Kitebird Studio">
+    <div>
+      <a class="brand" href="index.html" id="brand"><span class="brand-word">Kitebird<span> Media</span></span></a>
+    </div>
+    <div>
+      <p class="auth-kicker">Kitebird Studio · Creator &amp; vendor portal</p>
+      <p class="auth-headline">Every show has a crew. <em>You're on it.</em></p>
+      <p class="auth-lede">Deliverables, uploads, show analytics and payments for the hosts, editors and vendors behind the Kitebird network.</p>
+    </div>
+    <div>
+      <ul class="lineup" aria-label="On the network this week">
+        <li><span class="t"><span class="dot" style="background:#ff5a3c"></span>Night Shift Radio</span><span class="m">Podcast · Ep. 212 out Thursday</span></li>
+        <li><span class="t"><span class="dot" style="background:#e8c547"></span>Half-Life of Facts</span><span class="m">Video · Season 4</span></li>
+        <li><span class="t"><span class="dot" style="background:#5fb7a6"></span>Monsoon Mixtape</span><span class="m">Podcast · Live from Goa</span></li>
+        <li><span class="t"><span class="dot" style="background:#b9a7f0"></span>The Long Cut</span><span class="m">Video · Director's notes</span></li>
+      </ul>
+      <p class="auth-legal">© 2026 Kitebird Media Pvt. Ltd. · Mumbai</p>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Sign in</h1>
+      <p class="sub">Use the username your producer set up for you.</p>
+
+      <div class="alert" id="error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4.2M8 10.8v.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span id="error-text">That username and password don't match our records. Check them and try again.</span>
+      </div>
+
+      <form id="login" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="reveal" id="reveal" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div class="auth-row">
+          <label class="check"><input type="checkbox" id="remember" checked> Remember username</label>
+          <a class="muted-link" href="#" id="forgot">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+
+      <p class="auth-foot" id="foot">New vendor? Your Kitebird producer sends an invite once your contract is signed.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  document.getElementById("brand").insertAdjacentHTML("afterbegin", KB.logo(34));
+
+  var form = document.getElementById("login");
+  var user = document.getElementById("username");
+  var pass = document.getElementById("password");
+  var err = document.getElementById("error");
+  var errText = document.getElementById("error-text");
+  var remember = document.getElementById("remember");
+
+  try { var saved = localStorage.getItem("kitebird_username"); if (saved) user.value = saved; } catch (e) {}
+  (user.value ? pass : user).focus();
+
+  document.getElementById("reveal").addEventListener("click", function () {
+    var show = pass.type === "password";
+    pass.type = show ? "text" : "password";
+    this.textContent = show ? "Hide" : "Show";
+    this.setAttribute("aria-pressed", String(show));
+  });
+
+  document.getElementById("forgot").addEventListener("click", function (e) {
+    e.preventDefault();
+    document.getElementById("foot").textContent = "Password resets are handled by your Kitebird producer. Email vendors@kitebird.media and we'll send a reset link.";
+  });
+
+  function fail(msg) {
+    errText.textContent = msg;
+    err.hidden = false;
+    pass.value = "";
+    pass.setAttribute("aria-invalid", "true");
+    pass.focus();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    pass.removeAttribute("aria-invalid");
+    var u = user.value.trim();
+    var p = pass.value;
+    if (!u || !p) { fail("Enter your username and password."); if (!u) user.focus(); return; }
+
+    var L = window.PORTAL.login;
+    if (u.toLowerCase() !== L.username.toLowerCase() || p !== L.password) {
+      fail("That username and password don't match our records. Check them and try again.");
+      return;
+    }
+    try { remember.checked ? localStorage.setItem("kitebird_username", u) : localStorage.removeItem("kitebird_username"); } catch (e2) {}
+
+    if (KB.isTrusted()) {
+      KB.setCookie(KB.SESSION, "1");
+      window.location.href = "app.html";
+    } else {
+      KB.setPending(u);
+      window.location.href = "verify.html";
+    }
+  });
+})();
+</script>
+</body>
+</html>

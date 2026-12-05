@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-page="verify">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify it's you · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  if (KB.hasSession()) window.location.replace("app.html");
+  else if (!KB.getPending()) window.location.replace("index.html");
+</script>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side" aria-label="About Kitebird Studio">
+    <div>
+      <a class="brand" href="index.html" id="brand"><span class="brand-word">Kitebird<span> Media</span></span></a>
+    </div>
+    <div>
+      <p class="auth-kicker">Two-step verification</p>
+      <p class="auth-headline">One more <em>check.</em></p>
+      <p class="auth-lede">Payments and contracts live behind this door, so we confirm it's really you on new devices. Once verified, this browser is remembered for 30 days.</p>
+    </div>
+    <div>
+      <p class="auth-legal">© 2026 Kitebird Media Pvt. Ltd. · Mumbai</p>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="otp-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1>Verify it's you</h1>
+      <p class="sub">Enter the 6-digit code sent to your phone <span style="white-space:nowrap">ending in ••42</span>.</p>
+
+      <div class="alert" id="error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4.2M8 10.8v.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span id="error-text">That code isn't right. Check the latest message and try again.</span>
+      </div>
+
+      <form id="verify" novalidate autocomplete="off">
+        <fieldset class="otp-group" id="otp-group">
+          <legend>Verification code</legend>
+          <div class="otp-boxes" id="boxes"></div>
+        </fieldset>
+        <button class="btn btn-primary btn-block" type="submit" id="submit">Verify</button>
+      </form>
+
+      <div class="resend-row">
+        <button type="button" class="resend" id="resend" disabled>Resend code in 0:30</button>
+        <a class="muted-link" href="index.html" id="back">Use a different account</a>
+      </div>
+      <p class="resend-note" id="resend-note" aria-live="polite"></p>
+
+      <p class="auth-foot">Lost access to your phone? Email vendors@kitebird.media from your registered address.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  if (!KB.getPending()) return;
+  document.getElementById("brand").insertAdjacentHTML("afterbegin", KB.logo(34));
+
+  var boxes = document.getElementById("boxes");
+  var group = document.getElementById("otp-group");
+  var err = document.getElementById("error");
+  var errText = document.getElementById("error-text");
+  var inputs = [];
+
+  for (var i = 0; i < 6; i++) {
+    if (i === 3) { var sep = document.createElement("span"); sep.className = "sep"; sep.setAttribute("aria-hidden", "true"); boxes.appendChild(sep); }
+    var id = "digit-" + (i + 1);
+    var lab = document.createElement("label");
+    lab.className = "visually-hidden"; lab.htmlFor = id; lab.textContent = "Digit " + (i + 1);
+    var inp = document.createElement("input");
+    inp.className = "otp-digit"; inp.id = id; inp.name = id;
+    inp.type = "text"; inp.inputMode = "numeric"; inp.setAttribute("pattern", "[0-9]*");
+    inp.autocomplete = i === 0 ? "one-time-code" : "off";
+    inp.dataset.index = i;
+    boxes.appendChild(lab); boxes.appendChild(inp);
+    inputs.push(inp);
+  }
+
+  function code() { return inputs.map(function (x) { return x.value; }).join(""); }
+  function paint() { inputs.forEach(function (x) { x.classList.toggle("filled", !!x.value); }); }
+  function clearError() { err.hidden = true; group.classList.remove("invalid"); inputs.forEach(function (x) { x.removeAttribute("aria-invalid"); }); }
+
+  // Spread a string of digits across boxes starting at index `from`.
+  function spread(str, from) {
+    var digits = String(str).replace(/\D/g, "").split("");
+    var idx = from;
+    while (digits.length && idx < 6) { inputs[idx].value = digits.shift(); idx++; }
+    paint();
+    var next = Math.min(idx, 5);
+    inputs[next].focus();
+    if (idx >= 6) inputs[5].select && inputs[5].select();
+    return idx;
+  }
+
+  inputs.forEach(function (inp, i) {
+    inp.addEventListener("input", function () {
+      clearError();
+      var v = inp.value.replace(/\D/g, "");
+      if (v.length <= 1) {
+        inp.value = v;
+        paint();
+        if (v && i < 5) inputs[i + 1].focus();
+      } else {
+        inp.value = "";
+        spread(v, i);
+      }
+      if (code().length === 6) submit();
+    });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !inp.value && i > 0) {
+        e.preventDefault(); inputs[i - 1].value = ""; paint(); inputs[i - 1].focus();
+      } else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); inputs[i - 1].focus(); }
+      else if (e.key === "ArrowRight" && i < 5) { e.preventDefault(); inputs[i + 1].focus(); }
+      else if (e.key.length === 1 && /\d/.test(e.key) && inp.value) {
+        // Overwrite a filled box instead of appending.
+        inp.value = "";
+      }
+    });
+    inp.addEventListener("focus", function () { setTimeout(function () { inp.select(); }, 0); });
+    inp.addEventListener("paste", function (e) {
+      var text = (e.clipboardData || window.clipboardData).getData("text");
+      if (!text) return;
+      e.preventDefault();
+      clearError();
+      spread(text, text.replace(/\D/g, "").length >= 6 ? 0 : i);
+      if (code().length === 6) submit();
+    });
+  });
+
+  var busy = false;
+  function submit() {
+    if (busy) return;
+    var c = code();
+    if (c.length !== 6) {
+      errText.textContent = "Enter all 6 digits of the code.";
+      err.hidden = false;
+      var firstEmpty = inputs.filter(function (x) { return !x.value; })[0];
+      (firstEmpty || inputs[0]).focus();
+      return;
+    }
+    if (window.PORTAL_HASH(c) === window.PORTAL.login.otpHash) {
+      busy = true;
+      KB.setCookie(KB.SESSION, "1");
+      KB.setCookie(KB.TRUSTED, "1");
+      KB.clearPending();
+      document.getElementById("submit").textContent = "Verified";
+      window.location.replace("app.html");
+    } else {
+      errText.textContent = "That code isn't right. Check the latest message and try again.";
+      err.hidden = false;
+      group.classList.add("invalid");
+      inputs.forEach(function (x) { x.setAttribute("aria-invalid", "true"); x.value = ""; });
+      paint();
+      inputs[0].focus();
+    }
+  }
+
+  document.getElementById("verify").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+  document.getElementById("back").addEventListener("click", function () { KB.clearPending(); });
+
+  // Resend countdown (cosmetic).
+  var resend = document.getElementById("resend");
+  var note = document.getElementById("resend-note");
+  var timer;
+  function countdown() {
+    var left = 30;
+    resend.disabled = true;
+    clearInterval(timer);
+    function tick() {
+      if (left <= 0) { clearInterval(timer); resend.disabled = false; resend.textContent = "Resend code"; return; }
+      resend.textContent = "Resend code in 0:" + (left < 10 ? "0" : "") + left;
+      left--;
+    }
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+  resend.addEventListener("click", function () {
+    note.textContent = "A new code is on its way to ••42.";
+    countdown();
+  });
+  countdown();
+
+  inputs[0].focus();
+})();
+</script>
+</body>
+</html>

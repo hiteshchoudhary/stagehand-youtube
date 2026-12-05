@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-page="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shows · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Kitebird network</p>
+      <h1 class="page-title">Shows</h1>
+      <p class="page-sub">The shows you're attached to as a vendor. Producers manage episode schedules; you'll see the shows your current work touches.</p>
+    </div>
+    <a class="btn btn-ghost" href="payments.html">View payments</a>
+  </div>
+
+  <div class="callout">
+    <p><strong>Studio update:</strong> the clip generator is now live on Night Shift Radio and Dead Air Club.
+    <br><span class="muted">Producers can cut vertical clips straight from the episode timeline. Feedback goes to #studio-tools.</span></p>
+  </div>
+
+  <dl class="stats">
+    <div class="stat"><dt>Shows on network</dt><dd class="num">38</dd></div>
+    <div class="stat"><dt>Episodes this month</dt><dd class="num">126<span class="delta">+14 vs Oct</span></dd></div>
+    <div class="stat"><dt>Network listeners, 28d</dt><dd class="num">2.41M<span class="delta">+6.2%</span></dd></div>
+    <div class="stat"><dt>Your active projects</dt><dd class="num">2<span class="delta down">Clip generator, Analytics</span></dd></div>
+  </dl>
+
+  <h2 class="section-title">Your shows</h2>
+  <div class="tiles">
+    <article class="tile" style="background:#ff5a3c">
+      <div class="tile-top"><span>Podcast</span><span class="tile-badge">Weekly</span></div>
+      <div><h3>Night Shift Radio</h3><p>212 episodes · Hosted by Meera Iyer</p></div>
+    </article>
+    <article class="tile" style="background:#e8c547">
+      <div class="tile-top"><span>Video</span><span class="tile-badge">S4</span></div>
+      <div><h3>Half-Life of Facts</h3><p>48 episodes · Science explainers</p></div>
+    </article>
+    <article class="tile" style="background:#5fb7a6">
+      <div class="tile-top"><span>Podcast</span><span class="tile-badge">Live</span></div>
+      <div><h3>Monsoon Mixtape</h3><p>96 episodes · Music &amp; conversation</p></div>
+    </article>
+    <article class="tile" style="background:#b9a7f0">
+      <div class="tile-top"><span>Video</span><span class="tile-badge">Monthly</span></div>
+      <div><h3>The Long Cut</h3><p>22 episodes · Film craft</p></div>
+    </article>
+    <article class="tile dark" style="background:#23232a">
+      <div class="tile-top"><span>Podcast</span><span class="tile-badge">Weekly</span></div>
+      <div><h3>Dead Air Club</h3><p>140 episodes · Comedy</p></div>
+    </article>
+    <article class="tile" style="background:#f3efe8">
+      <div class="tile-top"><span>Podcast</span><span class="tile-badge">New</span></div>
+      <div><h3>Field Notes from Pune</h3><p>9 episodes · Cities &amp; people</p></div>
+    </article>
+  </div>
+</main>
+<script>
+(function () {
+  KB.shell("shows");
+})();
+</script>
+</body>
+</html>

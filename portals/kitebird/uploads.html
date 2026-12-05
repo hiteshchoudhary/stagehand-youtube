@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-page="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uploads · Kitebird Studio — Kitebird Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Media pipeline</p>
+      <h1 class="page-title">Uploads</h1>
+      <p class="page-sub">Episode masters, B-roll and artwork submitted to the Kitebird pipeline.</p>
+    </div>
+    <button class="btn btn-ghost" type="button" disabled title="Vendor accounts can't upload episode media">New upload</button>
+  </div>
+
+  <section class="panel" aria-labelledby="queue-h">
+    <div class="panel-head"><h2 id="queue-h">In progress</h2><p>0 files</p></div>
+    <div class="empty">
+      <div class="empty-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h3>Nothing uploading</h3>
+        <p>Engineering vendors don't deliver episode media, so uploads are switched off for your account. Code deliverables go through your project repository, and invoices live under Payments.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="recent-h" style="margin-top:16px">
+    <div class="panel-head"><h2 id="recent-h">Recent network uploads</h2><p>Read-only</p></div>
+    <table class="data">
+      <thead><tr><th scope="col">File</th><th scope="col">Show</th><th scope="col">Type</th><th scope="col" class="r">Size</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>NSR_212_master_v3.wav</td><td>Night Shift Radio</td><td>Audio master</td><td class="r mono">612 MB</td><td><span class="badge paid">Published</span></td></tr>
+        <tr><td>HLF_S4E11_final.mov</td><td>Half-Life of Facts</td><td>Video master</td><td class="r mono">8.4 GB</td><td><span class="badge unpaid">In review</span></td></tr>
+        <tr><td>MM_goa_live_cover.png</td><td>Monsoon Mixtape</td><td>Artwork</td><td class="r mono">3.1 MB</td><td><span class="badge paid">Published</span></td></tr>
+        <tr><td>TLC_22_captions.srt</td><td>The Long Cut</td><td>Captions</td><td class="r mono">48 KB</td><td><span class="badge neutral">Queued</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>KB.shell("uploads");</script>
+</body>
+</html>

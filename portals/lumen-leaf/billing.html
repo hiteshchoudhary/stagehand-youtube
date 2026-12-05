@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(document.cookie.split(/;\s*/).indexOf("lumen-leaf_session=1")<0)location.replace("index.html");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<title>Billing · Lumen &amp; Leaf Vendor Portal</title>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="billing">
+<header class="topbar" id="topbar"></header>
+<main class="page">
+  <div class="page-head">
+    <div><p class="eyebrow">Accounts payable</p><h1>Billing</h1></div>
+    <p>Invoices raised against your engagements, newest first. PDFs are the documents of record.</p>
+  </div>
+  <section class="billing-summary" aria-label="Billing summary">
+    <div class="stat"><div class="eyebrow">Invoices this year</div><div class="v num" id="sum-count">0</div></div>
+    <div class="stat"><div class="eyebrow">Paid to date</div><div class="v num" id="sum-paid">&mdash;</div></div>
+    <div class="stat"><div class="eyebrow">Awaiting payment</div><div class="v num" id="sum-open">&mdash;</div></div>
+  </section>
+  <table class="ledger" aria-label="Invoices">
+    <thead><tr>
+      <th scope="col">Period</th><th scope="col">Invoice no.</th><th scope="col">Issued</th><th scope="col">Due</th>
+      <th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col"><span>Document</span></th>
+    </tr></thead>
+    <tbody id="invoice-rows"></tbody>
+  </table>
+  <p class="note">Amounts include 18% GST. Approved invoices are paid in the next fortnightly run. Questions about a payment? Write to accounts@lumenandleaf.studio.</p>
+</main>
+<footer class="footer" id="footer"></footer>
+</body>
+</html>

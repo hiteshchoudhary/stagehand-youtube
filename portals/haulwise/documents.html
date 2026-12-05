@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documents · Haulwise Vendor Portal</title>
+<script>if (document.cookie.split("; ").indexOf("haulwise_session=1") === -1) location.replace("index.html");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main id="content" class="content">
+  <div class="page-head"><div><h1>Documents</h1><p>Contracts and compliance records on file for your vendor account. Invoices are under <a href="invoices.html">Vendor invoices</a>.</p></div></div>
+  <section class="panel" aria-labelledby="dh">
+    <div class="panel-head"><h2 id="dh">On file</h2><span class="meta">4 documents</span></div>
+    <table class="grid">
+      <thead><tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Uploaded</th><th scope="col">Valid until</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Master Services Agreement &mdash; VEN-20417</td><td>Contract</td><td class="mono">08 Jan 2026</td><td class="mono">31 Dec 2027</td><td><span class="pill paid">Active</span></td></tr>
+        <tr><td>Non-disclosure agreement</td><td>Contract</td><td class="mono">08 Jan 2026</td><td class="mono">&mdash;</td><td><span class="pill paid">Active</span></td></tr>
+        <tr><td>GST registration certificate</td><td>Compliance</td><td class="mono">10 Jan 2026</td><td class="mono">&mdash;</td><td><span class="pill paid">Verified</span></td></tr>
+        <tr><td>Bank mandate letter</td><td>Finance</td><td class="mono">10 Jan 2026</td><td class="mono">&mdash;</td><td><span class="pill paid">Verified</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>HW.mountShell("documents", "Documents");</script>
+</body>
+</html>

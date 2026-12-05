@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid overview · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js?v=4"></script>
+</head>
+<body data-nav="overview">
+  <div id="shell-top"></div>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Grid overview</h1>
+        <p class="sub">West region · rolling 24 h · 5-minute resolution</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn">Last 24 hours</button>
+        <button type="button" class="btn">Export CSV</button>
+      </div>
+    </div>
+
+    <section class="tiles" aria-label="Key metrics">
+      <div class="tile">
+        <div class="label">System load <span class="mono">GW</span></div>
+        <div class="value">41.27<small>GW</small></div>
+        <div class="delta up">+2.4% vs. yesterday</div>
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path data-spark="load" fill="none" stroke="#0e1217" stroke-width="1.25"/></svg>
+      </div>
+      <div class="tile">
+        <div class="label">Frequency <span class="mono">Hz</span></div>
+        <div class="value">49.98<small>Hz</small></div>
+        <div class="delta">band 49.90–50.05</div>
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path data-spark="freq" fill="none" stroke="#0e1217" stroke-width="1.25"/></svg>
+      </div>
+      <div class="tile">
+        <div class="label">Renewable share <span class="mono">%</span></div>
+        <div class="value">38.4<small>%</small></div>
+        <div class="delta up">+5.1 pts solar peak</div>
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path data-spark="ren" fill="none" stroke="#00c37a" stroke-width="1.5"/></svg>
+      </div>
+      <div class="tile">
+        <div class="label">Open alerts <span class="mono">24h</span></div>
+        <div class="value">3<small>/ 17 resolved</small></div>
+        <div class="delta down">1 critical · feeder F-118</div>
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path data-spark="alerts" fill="none" stroke="#0e1217" stroke-width="1.25"/></svg>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel chart" aria-labelledby="h-load">
+        <div class="panel-head">
+          <h2 id="h-load">Demand vs. forecast</h2>
+          <div class="legend"><span><i></i>Actual</span><span><i class="dash"></i>Day-ahead forecast</span><span><i class="sig"></i>Renewables</span></div>
+        </div>
+        <div class="panel-body">
+          <svg id="load-chart" viewBox="0 0 720 240" role="img" aria-label="Line chart of demand against forecast over 24 hours"></svg>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-mix">
+        <div class="panel-head"><h2 id="h-mix">Generation mix</h2><span class="meta">now</span></div>
+        <div class="panel-body">
+          <ul class="mix">
+            <li><span>Coal</span><span class="bar"><span style="width:46%"></span></span><span class="mono num">46.1%</span></li>
+            <li><span>Solar</span><span class="bar"><span class="sig" style="width:22%"></span></span><span class="mono num">22.3%</span></li>
+            <li><span>Wind</span><span class="bar"><span class="sig" style="width:11%"></span></span><span class="mono num">11.2%</span></li>
+            <li><span>Hydro</span><span class="bar"><span class="sig" style="width:5%"></span></span><span class="mono num">4.9%</span></li>
+            <li><span>Gas</span><span class="bar"><span style="width:9%"></span></span><span class="mono num">8.7%</span></li>
+            <li><span>Nuclear</span><span class="bar"><span style="width:7%"></span></span><span class="mono num">6.8%</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-sub" style="margin-top:16px">
+      <div class="panel-head"><h2 id="h-sub">Most loaded substations</h2><a href="grid-assets.html">View all assets</a></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Substation</th><th>ID</th><th>Voltage</th><th class="num">Load</th><th class="num">Capacity</th><th class="num">Utilisation</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td>Talegaon 400 kV</td><td class="mono">SS-MH-0412</td><td class="mono">400/220 kV</td><td class="num mono">1,412 MW</td><td class="num mono">1,500 MW</td><td class="num mono">94.1%</td><td><span class="badge warn">High load</span></td></tr>
+            <tr><td>Kalwa 220 kV</td><td class="mono">SS-MH-0218</td><td class="mono">220/33 kV</td><td class="num mono">602 MW</td><td class="num mono">700 MW</td><td class="num mono">86.0%</td><td><span class="badge ok">Nominal</span></td></tr>
+            <tr><td>Asoj 400 kV</td><td class="mono">SS-GJ-0407</td><td class="mono">400/220 kV</td><td class="num mono">1,198 MW</td><td class="num mono">1,500 MW</td><td class="num mono">79.9%</td><td><span class="badge ok">Nominal</span></td></tr>
+            <tr><td>Bhilai 220 kV</td><td class="mono">SS-CG-0231</td><td class="mono">220/132 kV</td><td class="num mono">388 MW</td><td class="num mono">500 MW</td><td class="num mono">77.6%</td><td><span class="badge crit">Feeder trip</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <div id="shell-foot"></div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    function series(n, base, amp, phase, noise, seed) {
+      var out = [], s = seed;
+      for (var i = 0; i < n; i++) {
+        s = (s * 9301 + 49297) % 233280;
+        out.push(base + amp * Math.sin((i / n) * Math.PI * 2 + phase) + (s / 233280 - 0.5) * noise);
+      }
+      return out;
+    }
+    var data = {
+      load: series(48, 38, 4, -1.6, 1.2, 11),
+      freq: series(48, 49.98, 0.02, 0, 0.04, 7),
+      ren: series(48, 30, 9, -1.4, 2, 3),
+      alerts: series(48, 3, 2, 1, 3, 19)
+    };
+    document.querySelectorAll("[data-spark]").forEach(function (p) {
+      p.setAttribute("d", NG.spark(data[p.getAttribute("data-spark")], 200, 34, 3));
+    });
+
+    // Main chart
+    var svg = document.getElementById("load-chart");
+    var W = 720, H = 240, L = 40, R = 18, T = 8, B = 24, iw = W - L - R, ih = H - T - B;
+    var actual = series(96, 37, 5, -1.7, 1.4, 5).slice(0, 70);
+    var fc = series(96, 37.3, 5.2, -1.65, 0.3, 9);
+    var ren = series(96, 13, 7, -1.5, 1, 4).map(function (v) { return Math.max(4, v); });
+    var min = 0, max = 48;
+    function path(vals, n) {
+      return vals.map(function (v, i) {
+        var x = L + (i / (n - 1)) * iw, y = T + (1 - (v - min) / (max - min)) * ih;
+        return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+      }).join(" ");
+    }
+    var g = "";
+    for (var k = 0; k <= 4; k++) {
+      var y = T + (k / 4) * ih, val = max - (k / 4) * (max - min);
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#eceef1"/>';
+      g += '<text x="' + (L - 8) + '" y="' + (y + 3) + '" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#97a0ab">' + val + '</text>';
+    }
+    ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00", "24:00"].forEach(function (t, i) {
+      var x = L + (i / 6) * iw;
+      g += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (T + ih) + '" stroke="#f3f4f6"/>';
+      g += '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#97a0ab">' + t + '</text>';
+    });
+    var nowX = L + (69 / 95) * iw;
+    g += '<line x1="' + nowX + '" x2="' + nowX + '" y1="' + T + '" y2="' + (T + ih) + '" stroke="#0e1217" stroke-dasharray="2 3"/>';
+    g += '<text x="' + (nowX + 5) + '" y="' + (T + 10) + '" font-family="IBM Plex Mono" font-size="10" fill="#0e1217">NOW</text>';
+    g += '<path d="' + path(fc, 96) + '" fill="none" stroke="#97a0ab" stroke-width="1.25" stroke-dasharray="4 3"/>';
+    g += '<path d="' + path(ren, 96) + '" fill="none" stroke="#00c37a" stroke-width="1.5"/>';
+    g += '<path d="' + path(actual, 96) + '" fill="none" stroke="#0e1217" stroke-width="1.5"/>';
+    g += '<text x="' + L + '" y="' + (T - 0) + '" font-family="IBM Plex Mono" font-size="10" fill="#97a0ab" dy="-0">GW</text>';
+    svg.innerHTML = g;
+  });
+  </script>
+</body>
+</html>

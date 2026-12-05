@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if(document.cookie.split(/;\s*/).indexOf("lumen-leaf_session=1")<0)location.replace("index.html");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<title>Overview · Lumen &amp; Leaf Vendor Portal</title>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="overview">
+<header class="topbar" id="topbar"></header>
+<main class="page">
+  <div class="page-head">
+    <div><p class="eyebrow">Friday, 5 December 2026</p><h1>Good morning, <em id="hello-name">there</em>.</h1></div>
+    <p>Two projects in motion and one invoice approved for the December pay run.</p>
+  </div>
+  <section class="stats" aria-label="At a glance">
+    <div class="stat"><div class="eyebrow">Active projects</div><div class="v num">2</div></div>
+    <div class="stat"><div class="eyebrow">Open reviews</div><div class="v num">3</div></div>
+    <div class="stat"><div class="eyebrow">Next milestone</div><div class="v num">12 Dec<small>Case studies</small></div></div>
+    <div class="stat"><div class="eyebrow">Studio producer</div><div class="v">Ira Kapoor</div></div>
+  </section>
+  <div class="cols">
+    <section aria-labelledby="updates-title">
+      <div class="section-title"><h2 id="updates-title">Studio notes</h2><span class="eyebrow">Latest first</span></div>
+      <ul class="feed">
+        <li><time datetime="2026-12-04">4 Dec 2026</time><div><span class="tag">Portfolio site</span><h3>Case-study templates signed off</h3><p>Ira approved the long-form and gallery templates. Kavya will start migrating the Saffron Row and Tidewater Press stories next week.</p></div></li>
+        <li><time datetime="2026-12-02">2 Dec 2026</time><div><span class="tag">Maintenance</span><h3>December retainer window confirmed</h3><p>Monthly patching and uptime review scheduled for 15 December, 10:00 IST. No downtime expected.</p></div></li>
+        <li><time datetime="2026-11-28">28 Nov 2026</time><div><span class="tag">Billing</span><h3>November invoice approved by finance</h3><p>Your November invoice has been approved and queued for the 12 December payment run.</p></div></li>
+        <li><time datetime="2026-11-21">21 Nov 2026</time><div><span class="tag">Portfolio site</span><h3>Type specimen pages are live on staging</h3><p>The new display and text specimens now load from the new font pipeline. Thanks for the quick fix on the FOUT issue.</p></div></li>
+      </ul>
+    </section>
+    <aside>
+      <div class="side-block">
+        <div class="section-title"><h2>Latest invoice</h2></div>
+        <dl class="kv" id="latest-invoice"></dl>
+        <a class="arrow-link" href="billing.html">Go to Billing <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="side-block">
+        <div class="section-title"><h2>Your details</h2></div>
+        <dl class="kv">
+          <div><dt>Engagement</dt><dd>Web engineering</dd></div>
+          <div><dt>Terms</dt><dd>Net 14</dd></div>
+          <div><dt>GST</dt><dd>18%</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="footer" id="footer"></footer>
+</body>
+</html>

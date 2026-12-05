@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<title>Vendor sign in · Lumen &amp; Leaf</title>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body data-page="login">
+<div class="login">
+  <aside class="login-aside">
+    <div data-wordmark></div>
+    <blockquote>Good work is <em>quiet,</em> considered, and on time.</blockquote>
+    <div class="meta"><span>Brand &amp; editorial design studio</span><span>Mumbai · Lisbon</span><span>Est. 2014</span></div>
+  </aside>
+  <main class="login-main">
+    <form class="login-form" id="login-form" novalidate>
+      <div class="login-mobile-mark" data-wordmark></div>
+      <p class="eyebrow" style="margin-top:32px">Collaborators &amp; vendors</p>
+      <h1>Vendor sign in</h1>
+      <p class="lede">Briefs, shared files and billing for studio partners.</p>
+      <div class="error" id="login-error" role="alert" aria-live="assertive"></div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <div class="row-between"><label for="password">Password</label><a class="link-quiet" href="#" onclick="return false" style="margin-bottom:8px">Forgot password?</a></div>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Sign in <span aria-hidden="true">&rarr;</span></button>
+      <p class="login-foot">New collaborator? Your studio producer will send an invitation.<br>Lumen &amp; Leaf Studio LLP · Lower Parel, Mumbai</p>
+    </form>
+  </main>
+</div>
+</body>
+</html>

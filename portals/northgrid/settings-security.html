@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security · Account settings · Northgrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css?v=4">
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js?v=4"></script>
+</head>
+<body data-nav="settings">
+  <div id="shell-top"></div>
+  <main class="page">
+    <div class="crumbs"><a href="settings.html">Account settings</a><span>/</span>Security</div>
+    <div class="page-head"><div><h1>Account settings</h1><p class="sub">Manage your contractor profile, alerts, sign-in and documents.</p></div></div>
+    <div class="settings">
+      <nav class="settings-nav" aria-label="Settings">
+        <h2>Settings</h2>
+        <ul><li><a href="settings.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14c.6-2.7 2.7-4.25 5.25-4.25S12.65 11.3 13.25 14"/></svg>Profile</a></li><li><a href="settings-notifications.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11Z"/><path d="M6.5 14h3"/></svg>Notifications</a></li><li><a href="settings-security.html" aria-current="page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1.75 13 3.5v4c0 3.2-2.1 5.6-5 6.75C5.1 13.1 3 10.7 3 7.5v-4L8 1.75Z"/></svg>Security</a></li><li><a href="settings-documents.html"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.75h6l3 3v9.5h-9V1.75Z"/><path d="M9.5 1.75v3h3M5.75 8.5h4.5M5.75 11h4.5"/></svg>Documents</a></li></ul>
+        <p class="sub-note">Some fields are managed by your Northgrid project lead.</p>
+      </nav>
+      <div>
+        <section class="panel" aria-labelledby="h-s">
+          <div class="panel-head"><h2 id="h-s">Sign-in</h2></div>
+          <ul class="rows">
+            <li><div><strong>Password</strong><p class="hint">Last changed <span class="mono">14 Aug 2026</span></p></div><button type="button" class="btn">Change password</button></li>
+            <li><div><strong>Two-step verification</strong><p class="hint">Authenticator app required for production write access.</p></div><span class="badge neutral">Not enabled</span></li>
+            <li><div><strong>API tokens</strong><p class="hint">Read-only tokens for the telemetry API. Contractors may hold up to 2.</p></div><button type="button" class="btn" disabled>Create token</button></li>
+          </ul>
+        </section>
+        <section class="panel" aria-labelledby="h-sess">
+          <div class="panel-head"><h2 id="h-sess">Active sessions</h2><span class="meta">2 sessions</span></div>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>Device</th><th>Location</th><th>IP address</th><th>Last active</th></tr></thead>
+            <tbody>
+              <tr><td>Chrome on macOS <span class="badge ok" style="margin-left:6px">This device</span></td><td>Pune, IN</td><td class="mono">103.21.xx.xx</td><td class="mono">now</td></tr>
+              <tr><td>Firefox on Ubuntu</td><td>Pune, IN</td><td class="mono">49.36.xx.xx</td><td class="mono">02 Dec 2026, 10:14</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="shell-foot"></div>
+</body>
+</html>
