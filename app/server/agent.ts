@@ -25,6 +25,8 @@ export type AgentHooks = {
 };
 
 const MAX_STEPS = 12;
+const SESSION_TIMEOUT_S = 20 * 60;
+const HUMAN_WAIT_MS = 10 * 60_000;
 const OUTPUT_DIR = join(process.cwd(), "invoices", TARGET_PERIOD.toLowerCase().replace(/\s+/g, "-"));
 
 // What the agent sees on every step. Stagehand fills this from the live page.
@@ -67,6 +69,9 @@ export async function collectInvoice(portal: PortalTarget, { log, update, signal
       context: { id: contextId, persist: true },
       viewport: { width: 1280, height: 800 },
     },
+    // The project default (often 5 min) is too short when a human has to type a code.
+    // Sessions are released as soon as the agent finishes, so this is only a ceiling.
+    api_timeout: SESSION_TIMEOUT_S,
   });
   const stop = () => browser.close().catch(() => {});
   signal.addEventListener("abort", stop, { once: true });
@@ -175,7 +180,10 @@ export async function collectInvoice(portal: PortalTarget, { log, update, signal
     update({ status: "done", invoice, file: relative });
     await stagehand.close();
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const raw = err instanceof Error ? err.message : String(err);
+    const message = /CDP connection closed/i.test(raw)
+      ? "The browser session ended early (Browserbase session timeout or connection loss)"
+      : raw;
     if (signal.aborted) {
       update({ status: "stopped" });
     } else {
@@ -211,7 +219,7 @@ async function waitForHuman(
   log("Verification code required. Waiting for you in Live View");
   update({ status: "needs_human" });
   const startUrl = await page.url();
-  const deadline = Date.now() + 5 * 60_000;
+  const deadline = Date.now() + HUMAN_WAIT_MS;
   while ((await page.url()) === startUrl) {
     if (signal.aborted) throw new Error("Stopped");
     if (Date.now() > deadline) throw new Error("Timed out waiting for the verification code");
