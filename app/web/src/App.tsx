@@ -244,7 +244,17 @@ export function App() {
 
         <aside className="side">
           <section className="panel feed">
-            <h2>Activity</h2>
+            <h2>
+              Activity
+              <button
+                className="clear-btn"
+                onClick={act("/api/clear")}
+                disabled={state.running || !hasRun}
+                title={state.running ? "Stop the run first" : "Clear activity, tiles and results from the screen (PDFs on disk stay)"}
+              >
+                Clear
+              </button>
+            </h2>
             {feed.length === 0 ? (
               <p className="empty">Every step each agent takes shows up here.</p>
             ) : (

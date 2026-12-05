@@ -376,3 +376,17 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-radius: 4p
 }
 .toast svg { width: 18px; height: 18px; color: #7ee2a8; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.clear-btn {
+  font: 500 11.5px/1 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.clear-btn:hover:not(:disabled) { border-color: var(--ink-3); color: var(--ink); }
+.clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }

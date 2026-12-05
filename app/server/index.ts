@@ -197,6 +197,16 @@ app.post("/api/stop", (_req, res) => {
   res.json({ ok: true, message: "Stopped all agents" });
 });
 
+// Clear the screen for the next take: activity, tiles and results. PDFs on disk stay.
+app.post("/api/clear", (_req, res) => {
+  if (state.running) return res.status(409).json({ error: "Stop the run first" });
+  state.agents = freshAgents();
+  state.startedAt = undefined;
+  state.finishedAt = undefined;
+  broadcast();
+  res.json({ ok: true, message: "Cleared. PDFs on disk are untouched." });
+});
+
 app.post("/api/reset-logins", async (_req, res) => {
   if (state.running) return res.status(409).json({ error: "Stop the run first" });
   const cleared = await savedLoginCount();
