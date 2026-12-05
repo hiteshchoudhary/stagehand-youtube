@@ -43,7 +43,7 @@ npm run portal      # optional: preview the portals on :5101–5105
 2. Fill in `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` and the five `PORTAL_URL_*` values.
    The Browserbase key also covers the Stagehand Model Gateway, so no LLM key is needed.
    To pin a model instead, set `STAGEHAND_MODEL=anthropic/claude-opus-5-5` and `ANTHROPIC_API_KEY`.
-3. `npm run dev` and open http://localhost:5173 → **Collect invoices**.
+3. `npm run dev` and open http://localhost:5173 → **Collect invoices**. (`npm run dev:watch` restarts the server on code changes; avoid it while recording, since a restart ends the current run.)
 
 Five concurrent sessions need a plan with at least 5 concurrent browsers
 (the brief's STARTERPACK Developer Plan has 25).

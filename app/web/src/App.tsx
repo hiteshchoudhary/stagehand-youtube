@@ -47,11 +47,34 @@ function useRunState() {
   const [state, setState] = useState<RunState | null>(null);
   const [connected, setConnected] = useState(false);
   useEffect(() => {
-    const es = new EventSource("/api/events");
-    es.onopen = () => setConnected(true);
-    es.onerror = () => setConnected(false);
-    es.onmessage = (e) => setState(JSON.parse(e.data));
-    return () => es.close();
+    // The server pings every 5s. If the stream goes quiet (server restart, proxy hiccup),
+    // tear it down and open a fresh one so the screen never freezes on old data.
+    let es: EventSource | undefined;
+    let lastSeen = Date.now();
+    const connect = () => {
+      es?.close();
+      lastSeen = Date.now();
+      es = new EventSource("/api/events");
+      es.onopen = () => setConnected(true);
+      es.onerror = () => setConnected(false);
+      es.onmessage = (e) => {
+        lastSeen = Date.now();
+        setConnected(true);
+        setState(JSON.parse(e.data));
+      };
+      es.addEventListener("ping", () => (lastSeen = Date.now()));
+    };
+    connect();
+    const watchdog = setInterval(() => {
+      if (Date.now() - lastSeen > 12_000) {
+        setConnected(false);
+        connect();
+      }
+    }, 3000);
+    return () => {
+      clearInterval(watchdog);
+      es?.close();
+    };
   }, []);
   return { state, connected };
 }
@@ -132,6 +155,7 @@ export function App() {
         </div>
 
         <div className="topbar-meta">
+          {!connected && <span className="mode mode-offline">Reconnecting…</span>}
           <span className={`mode mode-${state.mode}`}>{state.mode === "live" ? "Browserbase" : "Demo data"}</span>
           <span className="timer" aria-label="Elapsed time">
             {clock(elapsed)}

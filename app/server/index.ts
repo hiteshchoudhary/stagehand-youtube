@@ -61,8 +61,14 @@ function broadcast() {
 
 // --- Runs ----------------------------------------------------------------
 let controller: AbortController | undefined;
+let currentRun = 0;
+// Hard ceiling per agent (includes up to 10 min waiting for a human), so a stuck
+// browser can never leave the run "running" forever.
+const AGENT_TIMEOUT_MS = 15 * 60_000;
+const FINAL = ["done", "failed", "stopped"];
 
 async function runAll() {
+  const runId = ++currentRun;
   controller = new AbortController();
   const { signal } = controller;
   state.agents = freshAgents();
@@ -95,24 +101,48 @@ async function runAll() {
       const hooks = {
         signal,
         log: (m: string) => {
+          if (runId !== currentRun) return; // stopped run: ignore stragglers
           agent.logs.push({ t: Date.now(), m });
           broadcast();
         },
         update: (patch: AgentUpdate) => {
+          if (runId !== currentRun) return;
           Object.assign(agent, patch);
           agent.humanHint = patch.status === "needs_human" ? portal.humanHint : undefined;
           if (patch.status && ["done", "failed", "stopped"].includes(patch.status)) agent.finishedAt = Date.now();
           broadcast();
         },
       };
+      let timer: NodeJS.Timeout | undefined;
+      const timedOut = new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), AGENT_TIMEOUT_MS)));
       try {
-        await (DEMO ? simulateAgent : collectInvoice)(portal as PortalTarget, hooks);
+        const result = await Promise.race([(DEMO ? simulateAgent : collectInvoice)(portal as PortalTarget, hooks), timedOut]);
+        if (result === "timeout" && !FINAL.includes(agent.status)) {
+          hooks.update({ status: "failed", error: "Took too long and was stopped" });
+        }
       } finally {
+        clearTimeout(timer);
         release();
       }
     }),
   );
 
+  if (runId !== currentRun) return; // a newer run (or a Stop) already took over
+  state.running = false;
+  state.finishedAt = Date.now();
+  broadcast();
+}
+
+/** Stop right away: the dashboard is free for the next take even if a browser is slow to close. */
+function stopRun() {
+  controller?.abort();
+  currentRun++;
+  for (const a of state.agents) {
+    if (!FINAL.includes(a.status) && a.status !== "idle") {
+      a.status = "stopped";
+      a.finishedAt = Date.now();
+    }
+  }
   state.running = false;
   state.finishedAt = Date.now();
   broadcast();
@@ -139,7 +169,8 @@ app.get("/api/events", (req, res) => {
   res.flushHeaders();
   res.write(`data: ${JSON.stringify(state)}\n\n`);
   clients.add(res);
-  const ping = setInterval(() => res.write(": ping\n\n"), 20_000);
+  // Named ping so the dashboard can tell a quiet stream from a dead one.
+  const ping = setInterval(() => res.write("event: ping\ndata: 1\n\n"), 5_000);
   req.on("close", () => {
     clearInterval(ping);
     clients.delete(res);
@@ -155,7 +186,7 @@ app.post("/api/run", (_req, res) => {
 });
 
 app.post("/api/stop", (_req, res) => {
-  controller?.abort();
+  stopRun();
   res.json({ ok: true });
 });
 

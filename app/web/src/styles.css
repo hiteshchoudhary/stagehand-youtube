@@ -341,3 +341,17 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-radius: 4p
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .focus-body { grid-template-columns: 1fr; }
 }
+
+.mode-offline { border-color: var(--signal); color: var(--signal); }
+
+/* Small windows (e.g. a narrow preview pane): let the page scroll instead of squeezing panels. */
+@media (max-width: 1180px), (max-height: 760px) {
+  .shell { height: auto; min-height: 100%; }
+  .layout { flex: none; grid-template-columns: 1fr; }
+  .side { grid-template-rows: auto auto; }
+  .feed ol { max-height: 320px; }
+}
+@media (max-width: 760px) {
+  .topbar { grid-template-columns: 1fr; gap: 12px; }
+  .grid { grid-template-columns: 1fr; }
+}

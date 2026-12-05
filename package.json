@@ -26,11 +26,12 @@
   },
   "scripts": {
     "gen": "node scripts/generate.mjs",
-    "dev": "concurrently -k -n server,web -c gray,blue \"tsx watch app/server/index.ts\" \"vite --config app/web/vite.config.ts\"",
+    "dev": "concurrently -k -n server,web -c gray,blue \"tsx app/server/index.ts\" \"vite --config app/web/vite.config.ts\"",
     "demo": "DEMO=1 npm run dev",
     "build": "vite build --config app/web/vite.config.ts",
     "start": "tsx app/server/index.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p app/web/tsconfig.json",
-    "portal": "node scripts/serve-portals.mjs"
+    "portal": "node scripts/serve-portals.mjs",
+    "dev:watch": "concurrently -k -n server,web -c gray,blue \"tsx watch app/server/index.ts\" \"vite --config app/web/vite.config.ts\""
   }
 }
