@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import express from "express";
 import { collectInvoice, type AgentUpdate } from "./agent.js";
-import { resetContexts } from "./browserbase.js";
+import { bbClient, resetContexts } from "./browserbase.js";
 import { loadPortals, missingUrls, TARGET_PERIOD, type PortalTarget } from "./portals.js";
 import { simulateAgent } from "./simulate.js";
 
@@ -71,9 +71,26 @@ async function runAll() {
   state.finishedAt = undefined;
   broadcast();
 
+  // Run as many agents at once as the Browserbase plan allows; the rest wait in line.
+  const limit = await sessionLimit();
+  const slots = { free: limit, waiting: [] as (() => void)[] };
+  const acquire = () => (slots.free > 0 ? (slots.free--, Promise.resolve()) : new Promise<void>((r) => slots.waiting.push(r)));
+  const release = () => (slots.waiting.length ? slots.waiting.shift()!() : slots.free++);
+
   await Promise.allSettled(
-    portals.map((portal) => {
+    portals.map(async (portal) => {
       const agent = state.agents.find((a) => a.id === portal.id)!;
+      if (slots.free === 0) {
+        agent.status = "queued";
+        agent.logs.push({ t: Date.now(), m: `Queued: your plan runs ${limit} browsers at once` });
+        broadcast();
+      }
+      await acquire();
+      if (signal.aborted) {
+        agent.status = "stopped";
+        release();
+        return;
+      }
       agent.startedAt = Date.now();
       const hooks = {
         signal,
@@ -88,13 +105,29 @@ async function runAll() {
           broadcast();
         },
       };
-      return (DEMO ? simulateAgent : collectInvoice)(portal as PortalTarget, hooks);
+      try {
+        await (DEMO ? simulateAgent : collectInvoice)(portal as PortalTarget, hooks);
+      } finally {
+        release();
+      }
     }),
   );
 
   state.running = false;
   state.finishedAt = Date.now();
   broadcast();
+}
+
+async function sessionLimit(): Promise<number> {
+  if (process.env.MAX_SESSIONS) return Number(process.env.MAX_SESSIONS);
+  if (DEMO) return portals.length;
+  try {
+    const projects = (await bbClient().projects.list()) as unknown as { id: string; concurrency: number }[];
+    const project = projects.find((p) => p.id === process.env.BROWSERBASE_PROJECT_ID) ?? projects[0];
+    return Math.max(1, project?.concurrency ?? 3);
+  } catch {
+    return 3;
+  }
 }
 
 // --- HTTP ----------------------------------------------------------------

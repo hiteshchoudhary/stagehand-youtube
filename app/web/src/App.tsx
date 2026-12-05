@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-type Status = "idle" | "starting" | "working" | "needs_human" | "done" | "failed" | "stopped";
+type Status = "idle" | "queued" | "starting" | "working" | "needs_human" | "done" | "failed" | "stopped";
 
 type Agent = {
   id: string;
@@ -32,6 +32,7 @@ type RunState = {
 
 const STATUS_LABEL: Record<Status, string> = {
   idle: "Ready",
+  queued: "Queued",
   starting: "Starting",
   working: "Working",
   needs_human: "Needs you",
@@ -327,6 +328,7 @@ function Placeholder({ agent, mode }: { agent: Agent; mode: RunState["mode"] }) 
   if (agent.status === "failed") return <div className="ph ph-fail">Run failed. Open for details.</div>;
   if (agent.status === "stopped") return <div className="ph">Stopped</div>;
   if (agent.status === "idle") return <div className="ph">{host(agent.url)}</div>;
+  if (agent.status === "queued") return <div className="ph">Waiting for a free browser</div>;
   // Starting, or demo mode where there's no real browser to show.
   return (
     <div className="ph ph-run">
@@ -433,7 +435,8 @@ function FocusView({ agent, startedAt, onClose }: { agent: Agent; startedAt?: nu
 
 function Badge({ status }: { status: string }) {
   const kind = /^paid$/i.test(status) ? "paid" : /unpaid|overdue/i.test(status) ? "unpaid" : "pending";
-  return <span className={`badge b-${kind}`}>{status}</span>;
+  const label = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  return <span className={`badge b-${kind}`}>{label}</span>;
 }
 
 function Mark() {

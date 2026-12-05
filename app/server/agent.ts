@@ -8,7 +8,7 @@ import { bbClient, getContextId } from "./browserbase.js";
 import { TARGET_PERIOD, type PortalTarget } from "./portals.js";
 
 export type AgentUpdate = {
-  status?: "starting" | "working" | "needs_human" | "done" | "failed" | "stopped";
+  status?: "queued" | "starting" | "working" | "needs_human" | "done" | "failed" | "stopped";
   sessionId?: string;
   liveViewUrl?: string;
   replayUrl?: string;
@@ -95,12 +95,22 @@ export async function collectInvoice(portal: PortalTarget, { log, update, signal
     let reportedLogin = false;
     let cookieHandled = false;
     let downloadUrl: string | null = null;
+    const history: string[] = [];
 
     // 2. A small agent loop: look at the page, decide, act. Repeat.
     for (let step = 1; step <= MAX_STEPS && !downloadUrl; step++) {
       if (signal.aborted) throw new Error("Stopped");
+
+      // Cheap check first, no model call: is a PDF link for this period already on screen?
+      downloadUrl = await findPdfLink(page, TARGET_PERIOD);
+      if (downloadUrl) break;
+
       const { data: state } = await stagehand.extract(
-        `You are helping a freelancer download their ${TARGET_PERIOD} invoice from this client portal. Describe the current page.`,
+        [
+          `You are helping a freelancer download their ${TARGET_PERIOD} invoice from this client portal. Describe the current page.`,
+          history.length ? `Steps already taken, oldest first: ${history.map((h, i) => `${i + 1}. ${h}`).join(" ")}` : "",
+          "For nextStep: never repeat the last step. If a menu, dropdown or popover is open, pick an item inside it instead of clicking the button that opened it.",
+        ].join("\n"),
         PageState,
       );
 
@@ -131,6 +141,7 @@ export async function collectInvoice(portal: PortalTarget, { log, update, signal
       }
 
       log(capitalize(state.nextStep));
+      history.push(state.nextStep);
       await stagehand.act(state.nextStep);
       await page.waitForTimeout(600);
     }
@@ -208,6 +219,29 @@ async function waitForHuman(
   }
   log("Code accepted. Taking over again");
   update({ status: "working" });
+}
+
+// Finds a visible link to a PDF whose text, label or table row mentions the period.
+// Works on any site that lists PDFs, and catches links inside menus the moment they open.
+async function findPdfLink(page: { evaluate<R, A>(fn: (arg: A) => R, arg: A): Promise<R> }, period: string) {
+  return page.evaluate((target: string) => {
+    const want = target.toLowerCase();
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]")).filter(
+      (a) =>
+        (a.hasAttribute("download") || /\.pdf($|[?#])/i.test(a.getAttribute("href") ?? "")) &&
+        a.getClientRects().length > 0 &&
+        getComputedStyle(a).visibility !== "hidden",
+    );
+    // Prefer the link's own label; fall back to the first cell of its row (usually the period).
+    const own = links.find((a) => [a.textContent, a.getAttribute("aria-label"), a.title].join(" ").toLowerCase().includes(want));
+    if (own) return own.href;
+    const byRow = links.find((a) => {
+      const row = a.closest("tr");
+      const firstCells = row ? Array.from(row.cells).slice(0, 2).map((c) => c.textContent).join(" ") : "";
+      return firstCells.toLowerCase().includes(want);
+    });
+    return byRow?.href ?? null;
+  }, period);
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

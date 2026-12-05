@@ -10,6 +10,14 @@ export const bbClient = () => (client ??= new Browserbase({ apiKey: process.env.
 
 const STORE = join(process.cwd(), "data", "contexts.json");
 
+// Agents run in parallel, so every read and write goes through one queue.
+let queue: Promise<unknown> = Promise.resolve();
+const serial = <T>(fn: () => Promise<T>): Promise<T> => {
+  const next = queue.then(fn, fn);
+  queue = next.catch(() => {});
+  return next;
+};
+
 async function readStore(): Promise<Record<string, string>> {
   try {
     return JSON.parse(await readFile(STORE, "utf8"));
@@ -18,19 +26,24 @@ async function readStore(): Promise<Record<string, string>> {
   }
 }
 
-export async function getContextId(portalId: string): Promise<{ contextId: string; isNew: boolean }> {
-  const store = await readStore();
-  if (store[portalId]) return { contextId: store[portalId], isNew: false };
-  const projectId = process.env.BROWSERBASE_PROJECT_ID;
-  const context = await bbClient().contexts.create(projectId ? { projectId } : ({} as { projectId: string }));
-  store[portalId] = context.id;
+async function writeStore(store: Record<string, string>) {
   await mkdir(dirname(STORE), { recursive: true });
-  await writeFile(STORE, JSON.stringify(store, null, 2));
-  return { contextId: context.id, isNew: true };
+  await writeFile(STORE, JSON.stringify(store, null, 2) + "\n");
+}
+
+export function getContextId(portalId: string): Promise<{ contextId: string; isNew: boolean }> {
+  return serial(async () => {
+    const store = await readStore();
+    if (store[portalId]) return { contextId: store[portalId], isNew: false };
+    const projectId = process.env.BROWSERBASE_PROJECT_ID;
+    const context = await bbClient().contexts.create(projectId ? { projectId } : ({} as { projectId: string }));
+    store[portalId] = context.id;
+    await writeStore(store);
+    return { contextId: context.id, isNew: true };
+  });
 }
 
 /** Forget saved logins: the next run creates fresh contexts. */
-export async function resetContexts() {
-  await mkdir(dirname(STORE), { recursive: true });
-  await writeFile(STORE, "{}\n");
+export function resetContexts() {
+  return serial(() => writeStore({}));
 }
