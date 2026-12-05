@@ -173,7 +173,8 @@ select.select { padding: 8px 10px; font-size: 14px; }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
 
 /* ---------- Tables ---------- */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow: visible; }
+@media (max-width: 900px) { .table-wrap { overflow-x: auto; } }
 table.data { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 table.data th {
   text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;

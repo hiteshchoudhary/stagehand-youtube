@@ -6,3 +6,4 @@ data/contexts.json
 dist
 .DS_Store
 .env*.local
+presentation/
