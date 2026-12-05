@@ -27,6 +27,7 @@ type RunState = {
   startedAt?: number;
   finishedAt?: number;
   missingConfig: string[];
+  savedLogins?: number;
   agents: Agent[];
 };
 
@@ -102,19 +103,26 @@ const host = (url: string) => {
   }
 };
 
-async function post(path: string) {
+async function post(path: string): Promise<string | undefined> {
   const res = await fetch(path, { method: "POST" });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? res.statusText);
-  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? res.statusText);
+  return body.message;
 }
 
 export function App() {
   const { state, connected } = useRunState();
   const [focusId, setFocusId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const now = useNow(!!state?.running);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const agents = state?.agents ?? [];
   const focused = agents.find((a) => a.id === focusId) ?? null;
@@ -134,8 +142,13 @@ export function App() {
 
   const act = (path: string) => () => {
     setError(null);
-    post(path).catch((e) => setError(e.message));
+    setBusy(path);
+    post(path)
+      .then((message) => message && setToast({ text: message, key: Date.now() }))
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(null));
   };
+  const saved = state?.savedLogins ?? 0;
 
   if (!state) {
     return <div className="boot">{connected ? "Loading…" : "Connecting to the local agent server on :8787…"}</div>;
@@ -163,8 +176,19 @@ export function App() {
         </div>
 
         <div className="topbar-actions">
-          <button className="btn ghost" onClick={act("/api/reset-logins")} disabled={state.running} title="Next run starts with fresh browser contexts">
-            Forget saved logins
+          <button
+            className="btn ghost"
+            onClick={act("/api/reset-logins")}
+            disabled={state.running || saved === 0 || busy === "/api/reset-logins"}
+            title="Next run starts with fresh browser contexts"
+          >
+            {busy === "/api/reset-logins"
+              ? "Forgetting…"
+              : state.running
+                ? "Forget saved logins"
+                : saved === 0
+                ? "No saved logins"
+                : `Forget ${saved} saved login${saved === 1 ? "" : "s"}`}
           </button>
           {state.running ? (
             <button className="btn danger" onClick={act("/api/stop")}>
@@ -270,6 +294,12 @@ export function App() {
           </section>
         </aside>
       </main>
+
+      {toast && (
+        <div className="toast" role="status" key={toast.key}>
+          <CheckIcon /> {toast.text}
+        </div>
+      )}
 
       {focused && <FocusView agent={focused} startedAt={state.startedAt} onClose={() => setFocusId(null)} />}
     </div>

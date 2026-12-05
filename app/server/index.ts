@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import express from "express";
 import { collectInvoice, type AgentUpdate } from "./agent.js";
-import { bbClient, resetContexts } from "./browserbase.js";
+import { bbClient, resetContexts, savedLoginCount } from "./browserbase.js";
 import { loadPortals, missingUrls, TARGET_PERIOD, type PortalTarget } from "./portals.js";
 import { simulateAgent } from "./simulate.js";
 
@@ -31,8 +31,14 @@ const state = {
   startedAt: undefined as number | undefined,
   finishedAt: undefined as number | undefined,
   missingConfig: [] as string[],
+  savedLogins: 0,
   agents: [] as AgentState[],
 };
+
+async function refreshSavedLogins() {
+  state.savedLogins = await savedLoginCount();
+  broadcast();
+}
 
 function freshAgents(): AgentState[] {
   return portals.map((p) => ({ id: p.id, company: p.company, url: p.url, status: "idle", logs: [] }));
@@ -127,6 +133,7 @@ async function runAll() {
     }),
   );
 
+  await refreshSavedLogins();
   if (runId !== currentRun) return; // a newer run (or a Stop) already took over
   state.running = false;
   state.finishedAt = Date.now();
@@ -182,18 +189,20 @@ app.post("/api/run", (_req, res) => {
   if (state.running) return res.status(409).json({ error: "Already running" });
   if (state.missingConfig.length) return res.status(400).json({ error: "Missing config", missing: state.missingConfig });
   runAll().catch((e) => console.error(e));
-  res.json({ ok: true });
+  res.json({ ok: true, message: "Run started" });
 });
 
 app.post("/api/stop", (_req, res) => {
   stopRun();
-  res.json({ ok: true });
+  res.json({ ok: true, message: "Stopped all agents" });
 });
 
 app.post("/api/reset-logins", async (_req, res) => {
   if (state.running) return res.status(409).json({ error: "Stop the run first" });
+  const cleared = await savedLoginCount();
   await resetContexts();
-  res.json({ ok: true });
+  await refreshSavedLogins();
+  res.json({ ok: true, message: cleared ? `Forgot ${cleared} saved login${cleared === 1 ? "" : "s"}. Next run signs in fresh.` : "No saved logins to forget." });
 });
 
 app.use("/invoices", express.static(join(process.cwd(), "invoices")));
@@ -205,6 +214,7 @@ if (existsSync(webDist)) {
   app.get("/{*any}", (_req, res) => res.sendFile(join(webDist, "index.html")));
 }
 
+refreshSavedLogins().catch(() => {});
 app.listen(PORT, () => {
   console.log(`Invoice agents server on http://localhost:${PORT} (${DEMO ? "demo mode" : "live mode"})`);
   if (state.missingConfig.length) console.log(`Missing config: ${state.missingConfig.join(", ")}`);

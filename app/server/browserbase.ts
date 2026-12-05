@@ -43,6 +43,11 @@ export function getContextId(portalId: string): Promise<{ contextId: string; isN
   });
 }
 
+/** How many portals currently have a saved login (shown on the dashboard button). */
+export function savedLoginCount(): Promise<number> {
+  return serial(async () => Object.keys(await readStore()).length);
+}
+
 /** Forget saved logins: the next run creates fresh contexts. */
 export function resetContexts() {
   return serial(() => writeStore({}));
